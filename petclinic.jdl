@@ -25,6 +25,11 @@ entity Animal {
     poids BigDecimal min(0)
 }
 
+entity HistoriquePoids {
+    dateReleve LocalDate required
+    poids BigDecimal required min(0)
+}
+
 entity RendezVous {
     date LocalDate required
     heure String required pattern(/^([01]\d|2[0-3]):[0-5]\d$/)
@@ -37,6 +42,10 @@ relationship ManyToOne {
     RendezVous{animal(nom)} to Animal
     RendezVous{medecin(nom)} to Medecin
     RendezVous{clinique(nom)} to Clinique
+}
+
+relationship OneToMany {
+    Animal{historiquesPoids} to HistoriquePoids{animal(nom) required}
 }
 
 paginate * with pagination
