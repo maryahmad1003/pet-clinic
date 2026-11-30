@@ -54,13 +54,16 @@
         @let telephoneRef = editForm.get('telephone')!;
         <div class="mb-3">
           <label class="form-label" for="field_telephone" jhiTranslate="petclinicApp.clinique.telephone">Telephone</label>
-          <input type="text" class="form-control" name="telephone" id="field_telephone" data-cy="telephone" formControlName="telephone" />
+          <input type="tel" class="form-control" name="telephone" id="field_telephone" data-cy="telephone" formControlName="telephone" />
           @if (telephoneRef.invalid && (telephoneRef.dirty || telephoneRef.touched)) {
             <div>
               @if (telephoneRef.errors?.maxlength) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '20' }"
                   >Ce champ doit faire au maximum 20 caractères.</small
                 >
+              }
+              @if (telephoneRef.errors?.pattern) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.phone">Le numéro de téléphone n'est pas valide.</small>
               }
             </div>
           }

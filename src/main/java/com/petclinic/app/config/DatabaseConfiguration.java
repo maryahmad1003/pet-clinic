@@ -14,6 +14,7 @@ import org.springframework.aot.hint.annotation.RegisterReflectionForBinding;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.data.convert.ReadingConverter;
 import org.springframework.data.convert.WritingConverter;
@@ -29,11 +30,12 @@ import org.springframework.data.relational.RelationalManagedTypes;
 import org.springframework.data.relational.core.dialect.InsertRenderContext;
 import org.springframework.data.relational.core.mapping.DefaultNamingStrategy;
 import org.springframework.data.relational.core.mapping.NamingStrategy;
+import org.springframework.r2dbc.connection.R2dbcTransactionManager;
 import org.springframework.r2dbc.core.DatabaseClient;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 @Configuration
-@EnableR2dbcRepositories({ "com.petclinic.app.repository" })
+@EnableR2dbcRepositories(basePackages = "com.petclinic.app.repository", transactionManagerRef = "reactiveTransactionManager")
 @RegisterReflectionForBinding({ java.sql.Date[].class, java.sql.Time[].class, java.sql.Timestamp[].class })
 @EnableTransactionManagement
 public class DatabaseConfiguration {
@@ -113,6 +115,12 @@ public class DatabaseConfiguration {
             };
         }
         return dialect;
+    }
+
+    @Bean
+    @Primary
+    public R2dbcTransactionManager reactiveTransactionManager(ConnectionFactory connectionFactory) {
+        return new R2dbcTransactionManager(connectionFactory);
     }
 
     /**

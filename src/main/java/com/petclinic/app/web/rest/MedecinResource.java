@@ -1,8 +1,7 @@
 package com.petclinic.app.web.rest;
 
-import com.petclinic.app.domain.Medecin;
-import com.petclinic.app.repository.MedecinRepository;
-import com.petclinic.app.service.MedecinService;
+import com.petclinic.app.jpa.domain.Medecin;
+import com.petclinic.app.jpa.service.MedecinJpaService;
 import com.petclinic.app.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -28,7 +27,7 @@ import tech.jhipster.web.util.PaginationUtil;
 import tech.jhipster.web.util.reactive.ResponseUtil;
 
 /**
- * REST controller for managing {@link com.petclinic.app.domain.Medecin}.
+ * REST controller for managing {@link com.petclinic.app.jpa.domain.Medecin}.
  */
 @RestController
 @RequestMapping("/api/medecins")
@@ -41,13 +40,10 @@ public class MedecinResource {
     @Value("${jhipster.clientApp.name:petclinic}")
     private String applicationName;
 
-    private final MedecinService medecinService;
+    private final MedecinJpaService medecinService;
 
-    private final MedecinRepository medecinRepository;
-
-    public MedecinResource(MedecinService medecinService, MedecinRepository medecinRepository) {
+    public MedecinResource(MedecinJpaService medecinService) {
         this.medecinService = medecinService;
-        this.medecinRepository = medecinRepository;
     }
 
     /**
@@ -97,7 +93,7 @@ public class MedecinResource {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
 
-        return medecinRepository.existsById(id).flatMap(exists -> {
+        return medecinService.existsById(id).flatMap(exists -> {
             if (!exists) {
                 return Mono.error(new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
             }
@@ -137,7 +133,7 @@ public class MedecinResource {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
 
-        return medecinRepository.existsById(id).flatMap(exists -> {
+        return medecinService.existsById(id).flatMap(exists -> {
             if (!exists) {
                 return Mono.error(new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
             }
@@ -157,19 +153,20 @@ public class MedecinResource {
      *
      * @param pageable the pagination information.
      * @param request a {@link ServerHttpRequest} request.
-     * @param eagerload flag to eager load entities from relationships (This is applicable for many-to-many).
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Medecins in body.
      */
     @GetMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
     public Mono<ResponseEntity<List<Medecin>>> getAllMedecins(
         @org.springdoc.core.annotations.ParameterObject Pageable pageable,
         ServerHttpRequest request,
-        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
+        @RequestParam(name = "nom", defaultValue = "") String nom,
+        @RequestParam(name = "cliniqueId", required = false) Long cliniqueId,
+        @RequestParam(name = "specialite", defaultValue = "") String specialite
     ) {
-        LOG.debug("REST request to get a page of Medecins");
+        LOG.debug("REST request to search Medecins by name, clinic and specialty");
         return medecinService
-            .countAll()
-            .zipWith(medecinService.findAll(pageable).collectList())
+            .countSearchResults(nom, cliniqueId, specialite)
+            .zipWith(medecinService.search(nom, cliniqueId, specialite, pageable).collectList())
             .map(countWithEntities ->
                 ResponseEntity.ok()
                     .headers(

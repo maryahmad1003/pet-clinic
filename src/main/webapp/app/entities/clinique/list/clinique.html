@@ -24,6 +24,30 @@
 
   <jhi-alert />
 
+  <div class="row g-2 align-items-end mb-3">
+    <div class="col-sm-6 col-md-4">
+      <label class="form-label" for="clinique-name-filter" jhiTranslate="petclinicApp.clinique.home.searchLabel">Rechercher par nom</label>
+      <input
+        id="clinique-name-filter"
+        type="search"
+        class="form-control"
+        [value]="nameFilter()"
+        (input)="updateNameFilter($event)"
+        (keyup.enter)="applyNameFilter()"
+      />
+    </div>
+    <div class="col-auto">
+      <button type="button" class="btn btn-primary" (click)="applyNameFilter()">
+        <span jhiTranslate="petclinicApp.clinique.home.searchButton">Rechercher</span>
+      </button>
+    </div>
+    <div class="col-auto">
+      <button type="button" class="btn btn-secondary" (click)="clearNameFilter()">
+        <span jhiTranslate="petclinicApp.clinique.home.clearFilters">Effacer</span>
+      </button>
+    </div>
+  </div>
+
   @if (cliniques().length === 0) {
     <div class="alert alert-warning" id="no-result">
       <span jhiTranslate="petclinicApp.clinique.home.notFound">Aucun Clinique trouvé</span>

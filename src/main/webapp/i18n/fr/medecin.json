@@ -6,7 +6,13 @@
         "refreshListLabel": "Actualiser la liste",
         "createLabel": "Créer un nouveau Medecin",
         "createOrEditLabel": "Créer ou éditer un Medecin",
-        "notFound": "Aucun Medecin trouvé"
+        "notFound": "Aucun Medecin trouvé",
+        "nameFilter": "Nom",
+        "specialtyFilter": "Spécialité",
+        "clinicFilter": "Clinique",
+        "allClinics": "Toutes les cliniques",
+        "searchButton": "Rechercher",
+        "clearFilters": "Effacer"
       },
       "created": "Un nouveau Medecin a été créé avec l'identifiant {{ param }}",
       "updated": "Le Medecin avec l'identifiant {{ param }} a été mis à jour",
@@ -22,7 +28,8 @@
       "prenom": "Prenom",
       "specialite": "Specialite",
       "email": "Email",
-      "clinique": "Clinique"
+      "clinique": "Clinique",
+      "selectClinic": "Choisir une clinique"
     }
   }
 }

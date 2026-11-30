@@ -48,7 +48,7 @@ export class CliniqueFormService {
         validators: [Validators.required, Validators.maxLength(255)],
       }),
       telephone: new FormControl(cliniqueRawValue.telephone, {
-        validators: [Validators.maxLength(20)],
+        validators: [Validators.maxLength(20), Validators.pattern('^$|^(?=.*\\d)[+0-9().\\s-]{5,20}$')],
       }),
     });
   }

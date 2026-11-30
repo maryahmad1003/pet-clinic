@@ -36,8 +36,8 @@ class CliniqueResourceIT {
     private static final String DEFAULT_ADRESSE = "AAAAAAAAAA";
     private static final String UPDATED_ADRESSE = "BBBBBBBBBB";
 
-    private static final String DEFAULT_TELEPHONE = "AAAAAAAAAA";
-    private static final String UPDATED_TELEPHONE = "BBBBBBBBBB";
+    private static final String DEFAULT_TELEPHONE = "+221 77 123 45 67";
+    private static final String UPDATED_TELEPHONE = "+221 77 123 45 68";
 
     private static final String ENTITY_API_URL = "/api/cliniques";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";

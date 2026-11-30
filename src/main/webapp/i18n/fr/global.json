@@ -114,6 +114,8 @@
     },
     "validation": {
       "required": "Ce champ est obligatoire.",
+      "email": "Saisissez une adresse e-mail valide.",
+      "phone": "Le numéro de téléphone n'est pas valide.",
       "minlength": "Ce champ doit faire au moins {{min}} caractères.",
       "maxlength": "Ce champ doit faire au maximum {{max}} caractères.",
       "min": "Ce champ doit être supérieur à {{min}}.",

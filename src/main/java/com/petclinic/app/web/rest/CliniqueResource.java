@@ -1,8 +1,7 @@
 package com.petclinic.app.web.rest;
 
-import com.petclinic.app.domain.Clinique;
-import com.petclinic.app.repository.CliniqueRepository;
-import com.petclinic.app.service.CliniqueService;
+import com.petclinic.app.jpa.domain.Clinique;
+import com.petclinic.app.jpa.service.CliniqueJpaService;
 import com.petclinic.app.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -28,7 +27,7 @@ import tech.jhipster.web.util.PaginationUtil;
 import tech.jhipster.web.util.reactive.ResponseUtil;
 
 /**
- * REST controller for managing {@link com.petclinic.app.domain.Clinique}.
+ * REST controller for managing {@link com.petclinic.app.jpa.domain.Clinique}.
  */
 @RestController
 @RequestMapping("/api/cliniques")
@@ -41,13 +40,10 @@ public class CliniqueResource {
     @Value("${jhipster.clientApp.name:petclinic}")
     private String applicationName;
 
-    private final CliniqueService cliniqueService;
+    private final CliniqueJpaService cliniqueService;
 
-    private final CliniqueRepository cliniqueRepository;
-
-    public CliniqueResource(CliniqueService cliniqueService, CliniqueRepository cliniqueRepository) {
+    public CliniqueResource(CliniqueJpaService cliniqueService) {
         this.cliniqueService = cliniqueService;
-        this.cliniqueRepository = cliniqueRepository;
     }
 
     /**
@@ -97,7 +93,7 @@ public class CliniqueResource {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
 
-        return cliniqueRepository.existsById(id).flatMap(exists -> {
+        return cliniqueService.existsById(id).flatMap(exists -> {
             if (!exists) {
                 return Mono.error(new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
             }
@@ -137,7 +133,7 @@ public class CliniqueResource {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
 
-        return cliniqueRepository.existsById(id).flatMap(exists -> {
+        return cliniqueService.existsById(id).flatMap(exists -> {
             if (!exists) {
                 return Mono.error(new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
             }
@@ -162,12 +158,13 @@ public class CliniqueResource {
     @GetMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
     public Mono<ResponseEntity<List<Clinique>>> getAllCliniques(
         @org.springdoc.core.annotations.ParameterObject Pageable pageable,
-        ServerHttpRequest request
+        ServerHttpRequest request,
+        @RequestParam(name = "nom", defaultValue = "") String nom
     ) {
-        LOG.debug("REST request to get a page of Cliniques");
+        LOG.debug("REST request to search Cliniques by name");
         return cliniqueService
-            .countAll()
-            .zipWith(cliniqueService.findAll(pageable).collectList())
+            .countByName(nom)
+            .zipWith(cliniqueService.searchByName(nom, pageable).collectList())
             .map(countWithEntities ->
                 ResponseEntity.ok()
                     .headers(

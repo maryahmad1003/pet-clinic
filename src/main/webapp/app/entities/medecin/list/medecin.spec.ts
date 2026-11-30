@@ -9,6 +9,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
 import { provideTranslateService } from '@ngx-translate/core';
 import { Subject, of } from 'rxjs';
 
+import { CliniqueService } from 'app/entities/clinique/service/clinique.service';
 import { sampleWithRequiredData } from '../medecin.test-samples';
 import { MedecinService } from '../service/medecin.service';
 
@@ -28,6 +29,10 @@ describe('Medecin Management Component', () => {
       providers: [
         provideTranslateService(),
         provideHttpClientTesting(),
+        {
+          provide: CliniqueService,
+          useValue: { query: vi.fn().mockReturnValue(of({ body: [] })) },
+        },
         {
           provide: ActivatedRoute,
           useValue: {

@@ -8,7 +8,9 @@ import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.*;
 
 import com.petclinic.app.IntegrationTest;
+import com.petclinic.app.domain.Clinique;
 import com.petclinic.app.domain.Medecin;
+import com.petclinic.app.repository.CliniqueRepository;
 import com.petclinic.app.repository.MedecinRepository;
 import com.petclinic.app.service.MedecinService;
 import java.util.Random;
@@ -46,8 +48,8 @@ class MedecinResourceIT {
     private static final String DEFAULT_SPECIALITE = "AAAAAAAAAA";
     private static final String UPDATED_SPECIALITE = "BBBBBBBBBB";
 
-    private static final String DEFAULT_EMAIL = "AAAAAAAAAA";
-    private static final String UPDATED_EMAIL = "BBBBBBBBBB";
+    private static final String DEFAULT_EMAIL = "medecin@example.com";
+    private static final String UPDATED_EMAIL = "medecin.updated@example.com";
 
     private static final String ENTITY_API_URL = "/api/medecins";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
@@ -60,6 +62,9 @@ class MedecinResourceIT {
 
     @Autowired
     private MedecinRepository medecinRepository;
+
+    @Autowired
+    private CliniqueRepository cliniqueRepository;
 
     @Mock
     private MedecinRepository medecinRepositoryMock;
@@ -76,6 +81,8 @@ class MedecinResourceIT {
     private Medecin medecin;
 
     private Medecin insertedMedecin;
+
+    private Clinique insertedClinique;
 
     /**
      * Create an entity for this test.
@@ -107,7 +114,8 @@ class MedecinResourceIT {
 
     @BeforeEach
     void initTest() {
-        medecin = createEntity();
+        insertedClinique = cliniqueRepository.save(CliniqueResourceIT.createEntity()).block();
+        medecin = createEntity().clinique(insertedClinique);
     }
 
     @AfterEach
@@ -117,6 +125,10 @@ class MedecinResourceIT {
             insertedMedecin = null;
         }
         deleteEntities(template);
+        if (insertedClinique != null) {
+            cliniqueRepository.delete(insertedClinique).block();
+            insertedClinique = null;
+        }
     }
 
     @Test
@@ -347,7 +359,12 @@ class MedecinResourceIT {
 
         // Update the medecin
         Medecin updatedMedecin = medecinRepository.findById(medecin.getId()).block();
-        updatedMedecin.nom(UPDATED_NOM).prenom(UPDATED_PRENOM).specialite(UPDATED_SPECIALITE).email(UPDATED_EMAIL);
+        updatedMedecin
+            .nom(UPDATED_NOM)
+            .prenom(UPDATED_PRENOM)
+            .specialite(UPDATED_SPECIALITE)
+            .email(UPDATED_EMAIL)
+            .clinique(insertedClinique);
 
         webTestClient
             .put()

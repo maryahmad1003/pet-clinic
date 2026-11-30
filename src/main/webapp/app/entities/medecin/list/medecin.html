@@ -24,6 +24,42 @@
 
   <jhi-alert />
 
+  <div class="row g-2 align-items-end mb-3">
+    <div class="col-sm-6 col-md-3">
+      <label class="form-label" for="medecin-name-filter" jhiTranslate="petclinicApp.medecin.home.nameFilter">Nom</label>
+      <input id="medecin-name-filter" type="search" class="form-control" [value]="nameFilter()" (input)="updateNameFilter($event)" />
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <label class="form-label" for="medecin-specialty-filter" jhiTranslate="petclinicApp.medecin.home.specialtyFilter">Spécialité</label>
+      <input
+        id="medecin-specialty-filter"
+        type="search"
+        class="form-control"
+        [value]="specialtyFilter()"
+        (input)="updateSpecialtyFilter($event)"
+      />
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <label class="form-label" for="medecin-clinic-filter" jhiTranslate="petclinicApp.medecin.home.clinicFilter">Clinique</label>
+      <select id="medecin-clinic-filter" class="form-select" [value]="clinicFilter()" (change)="updateClinicFilter($event)">
+        <option value="" jhiTranslate="petclinicApp.medecin.home.allClinics">Toutes les cliniques</option>
+        @for (clinique of cliniques(); track clinique.id) {
+          <option [value]="clinique.id">{{ clinique.nom }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-auto">
+      <button type="button" class="btn btn-primary" (click)="applyFilters()">
+        <span jhiTranslate="petclinicApp.medecin.home.searchButton">Rechercher</span>
+      </button>
+    </div>
+    <div class="col-auto">
+      <button type="button" class="btn btn-secondary" (click)="clearFilters()">
+        <span jhiTranslate="petclinicApp.medecin.home.clearFilters">Effacer</span>
+      </button>
+    </div>
+  </div>
+
   @if (medecins().length === 0) {
     <div class="alert alert-warning" id="no-result">
       <span jhiTranslate="petclinicApp.medecin.home.notFound">Aucun Medecin trouvé</span>

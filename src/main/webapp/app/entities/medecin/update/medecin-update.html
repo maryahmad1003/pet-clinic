@@ -79,16 +79,25 @@
         @let emailRef = editForm.get('email')!;
         <div class="mb-3">
           <label class="form-label" for="field_email" jhiTranslate="petclinicApp.medecin.email">Email</label>
-          <input type="text" class="form-control" name="email" id="field_email" data-cy="email" formControlName="email" />
+          <input type="email" maxlength="254" class="form-control" name="email" id="field_email" data-cy="email" formControlName="email" />
           @if (emailRef.invalid && (emailRef.dirty || emailRef.touched)) {
             <div>
               @if (emailRef.errors?.required) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
               }
+              @if (emailRef.errors?.email) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.email">Saisissez une adresse e-mail valide.</small>
+              }
+              @if (emailRef.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '254' }"
+                  >Ce champ doit faire au maximum 254 caractères.</small
+                >
+              }
             </div>
           }
         </div>
 
+        @let cliniqueRef = editForm.get('clinique')!;
         <div class="mb-3">
           <label class="form-label" for="field_clinique" jhiTranslate="petclinicApp.medecin.clinique">Clinique</label>
           <select
@@ -97,13 +106,17 @@
             data-cy="clinique"
             name="clinique"
             formControlName="clinique"
+            required
             [compareWith]="compareClinique"
           >
-            <option [ngValue]="null"></option>
+            <option [ngValue]="null" jhiTranslate="petclinicApp.medecin.selectClinic">Choisir une clinique</option>
             @for (cliniqueOption of cliniquesSharedCollection(); track $index) {
               <option [ngValue]="cliniqueOption">{{ cliniqueOption.nom }}</option>
             }
           </select>
+          @if (cliniqueRef.invalid && (cliniqueRef.dirty || cliniqueRef.touched)) {
+            <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+          }
         </div>
       </div>
 

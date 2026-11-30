@@ -53,9 +53,11 @@ export class MedecinFormService {
         validators: [Validators.required, Validators.maxLength(100)],
       }),
       email: new FormControl(medecinRawValue.email, {
+        validators: [Validators.required, Validators.email, Validators.maxLength(254)],
+      }),
+      clinique: new FormControl(medecinRawValue.clinique, {
         validators: [Validators.required],
       }),
-      clinique: new FormControl(medecinRawValue.clinique),
     });
   }
 

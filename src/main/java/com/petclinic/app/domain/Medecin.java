@@ -21,28 +21,31 @@ public class Medecin implements Serializable {
     @Column("id")
     private Long id;
 
-    @NotNull
+    @NotBlank
     @Size(max = 80)
     @Column("nom")
     private String nom;
 
-    @NotNull
+    @NotBlank
     @Size(max = 80)
     @Column("prenom")
     private String prenom;
 
-    @NotNull
+    @NotBlank
     @Size(max = 100)
     @Column("specialite")
     private String specialite;
 
-    @NotNull
+    @NotBlank
+    @Email
+    @Size(max = 254)
     @Column("email")
     private String email;
 
     @org.springframework.data.annotation.Transient
     private Clinique clinique;
 
+    @NotNull
     @Column("clinique_id")
     private Long cliniqueId;
 
