@@ -34,6 +34,9 @@ public class DatabaseTestcontainer {
             );
             registry.add("spring.liquibase.user", databaseContainer::getUsername);
             registry.add("spring.liquibase.password", databaseContainer::getPassword);
+            registry.add("spring.datasource.url", databaseContainer::getJdbcUrl);
+            registry.add("spring.datasource.username", databaseContainer::getUsername);
+            registry.add("spring.datasource.password", databaseContainer::getPassword);
         };
     }
 }

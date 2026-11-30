@@ -91,7 +91,7 @@ export class MedecinUpdate implements OnInit {
 
   protected loadRelationshipsOptions(): void {
     this.cliniqueService
-      .query()
+      .query({ page: 0, size: 1000, sort: 'nom,asc' })
       .pipe(map((res: HttpResponse<IClinique[]>) => res.body ?? []))
       .pipe(
         map((cliniques: IClinique[]) =>

@@ -9,6 +9,8 @@ import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
 import { combineLatest, filter, map, tap } from 'rxjs';
 
 import { DEFAULT_SORT_DATA, ITEMS_PER_PAGE, ITEM_DELETED_EVENT, PAGE_HEADER, SORT, TOTAL_COUNT_RESPONSE_HEADER } from 'app/config';
+import { IClinique } from 'app/entities/clinique/clinique.model';
+import { CliniqueService } from 'app/entities/clinique/service/clinique.service';
 import { Alert, AlertError } from 'app/shared/alert';
 import { TranslateDirective } from 'app/shared/language';
 import { ItemCount } from 'app/shared/pagination';
@@ -24,6 +26,10 @@ import { MedecinService } from '../service/medecin.service';
 })
 export class Medecin {
   readonly medecins = signal<IMedecin[]>([]);
+  readonly cliniques = signal<IClinique[]>([]);
+  readonly nameFilter = signal('');
+  readonly specialtyFilter = signal('');
+  readonly clinicFilter = signal('');
 
   sortState = sortStateSignal({});
 
@@ -33,6 +39,7 @@ export class Medecin {
 
   readonly router = inject(Router);
   protected readonly medecinService = inject(MedecinService);
+  protected readonly cliniqueService = inject(CliniqueService);
   // eslint-disable-next-line @typescript-eslint/member-ordering
   readonly isLoading = this.medecinService.medecinsResource.isLoading;
   protected readonly activatedRoute = inject(ActivatedRoute);
@@ -46,6 +53,7 @@ export class Medecin {
   protected modalService = inject(NgbModal);
 
   constructor() {
+    this.cliniqueService.query({ page: 0, size: 1000, sort: 'nom,asc' }).subscribe(response => this.cliniques.set(response.body ?? []));
     effect(() => {
       const headers = this.medecinService.medecinsResource.headers();
       if (headers) {
@@ -83,6 +91,30 @@ export class Medecin {
     this.queryBackend();
   }
 
+  updateNameFilter(event: Event): void {
+    this.nameFilter.set((event.target as HTMLInputElement).value);
+  }
+
+  updateSpecialtyFilter(event: Event): void {
+    this.specialtyFilter.set((event.target as HTMLInputElement).value);
+  }
+
+  updateClinicFilter(event: Event): void {
+    this.clinicFilter.set((event.target as HTMLSelectElement).value);
+  }
+
+  applyFilters(): void {
+    this.page.set(1);
+    this.load();
+  }
+
+  clearFilters(): void {
+    this.nameFilter.set('');
+    this.specialtyFilter.set('');
+    this.clinicFilter.set('');
+    this.applyFilters();
+  }
+
   navigateToWithComponentValues(event: SortState): void {
     this.handleNavigation(this.page(), event);
   }
@@ -110,9 +142,13 @@ export class Medecin {
     const queryObject: any = {
       page: pageToLoad - 1,
       size: this.itemsPerPage(),
-      eagerload: true,
       sort: this.sortService.buildSortParam(this.sortState()),
+      nom: this.nameFilter().trim(),
+      specialite: this.specialtyFilter().trim(),
     };
+    if (this.clinicFilter()) {
+      queryObject.cliniqueId = this.clinicFilter();
+    }
     this.medecinService.medecinsParams.set(queryObject);
   }
 

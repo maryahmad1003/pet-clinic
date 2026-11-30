@@ -35,6 +35,15 @@ spring:
   liquibase:
     contexts: prod
     url: jdbc:mysql://localhost:3306/petclinic?useUnicode=true&characterEncoding=utf8&useSSL=false&useLegacyDatetimeCode=false&createDatabaseIfNotExist=true
+  datasource:
+    url: ${spring.liquibase.url}
+    username: ${spring.liquibase.user:${spring.r2dbc.username:root}}
+    password: ${spring.liquibase.password:${spring.r2dbc.password:}}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
   mail:
     host: localhost
     port: 25

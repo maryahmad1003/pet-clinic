@@ -24,6 +24,7 @@ import { CliniqueService } from '../service/clinique.service';
 })
 export class Clinique {
   readonly cliniques = signal<IClinique[]>([]);
+  readonly nameFilter = signal('');
 
   sortState = sortStateSignal({});
 
@@ -83,6 +84,20 @@ export class Clinique {
     this.queryBackend();
   }
 
+  updateNameFilter(event: Event): void {
+    this.nameFilter.set((event.target as HTMLInputElement).value);
+  }
+
+  applyNameFilter(): void {
+    this.page.set(1);
+    this.load();
+  }
+
+  clearNameFilter(): void {
+    this.nameFilter.set('');
+    this.applyNameFilter();
+  }
+
   navigateToWithComponentValues(event: SortState): void {
     this.handleNavigation(this.page(), event);
   }
@@ -111,6 +126,7 @@ export class Clinique {
       page: pageToLoad - 1,
       size: this.itemsPerPage(),
       sort: this.sortService.buildSortParam(this.sortState()),
+      nom: this.nameFilter().trim(),
     };
     this.cliniqueService.cliniquesParams.set(queryObject);
   }

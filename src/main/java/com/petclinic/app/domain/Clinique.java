@@ -21,17 +21,18 @@ public class Clinique implements Serializable {
     @Column("id")
     private Long id;
 
-    @NotNull
+    @NotBlank
     @Size(max = 100)
     @Column("nom")
     private String nom;
 
-    @NotNull
+    @NotBlank
     @Size(max = 255)
     @Column("adresse")
     private String adresse;
 
     @Size(max = 20)
+    @Pattern(regexp = "^$|^(?=.*\\d)[+0-9().\\s-]{5,20}$")
     @Column("telephone")
     private String telephone;
 

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Faker doctors have no clinic in their CSV; attach them after Faker clinics are loaded. -->
+    <changeSet id="20261127130000-1-faker-clinique" author="petclinic" context="faker">
+        <preConditions onFail="HALT" onError="HALT">
+            <sqlCheck expectedResult="1"><![CDATA[
+                SELECT CASE
+                    WHEN (SELECT COUNT(*) FROM medecin WHERE clinique_id IS NULL) = 0
+                      OR (SELECT COUNT(*) FROM clinique) > 0
+                    THEN 1 ELSE 0
+                END
+            ]]></sqlCheck>
+        </preConditions>
+        <sql><![CDATA[
+            UPDATE medecin
+            SET clinique_id = (SELECT MIN(id) FROM clinique)
+            WHERE clinique_id IS NULL
+        ]]></sql>
+    </changeSet>
+
+    <!-- Existing non-Faker records must be assigned deliberately before enforcing the invariant. -->
+    <changeSet id="20261127130000-2-required-clinique" author="petclinic">
+        <preConditions onFail="HALT" onError="HALT">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM medecin WHERE clinique_id IS NULL</sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="medecin" columnName="clinique_id" columnDataType="bigint"/>
+    </changeSet>
+</databaseChangeLog>
