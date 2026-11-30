@@ -35,7 +35,7 @@ import org.springframework.r2dbc.core.DatabaseClient;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 @Configuration
-@EnableR2dbcRepositories(basePackages = "com.petclinic.app.repository", transactionManagerRef = "reactiveTransactionManager")
+@EnableR2dbcRepositories(basePackages = "com.petclinic.app.repository", entityOperationsRef = "r2dbcEntityTemplate")
 @RegisterReflectionForBinding({ java.sql.Date[].class, java.sql.Time[].class, java.sql.Timestamp[].class })
 @EnableTransactionManagement
 public class DatabaseConfiguration {

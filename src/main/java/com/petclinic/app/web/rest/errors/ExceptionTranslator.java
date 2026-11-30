@@ -202,27 +202,34 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler implemen
     }
 
     private URI getMappedType(Throwable err) {
-        if (
-            err instanceof MethodArgumentNotValidException || err instanceof ConstraintViolationException
-        ) return ErrorConstants.CONSTRAINT_VIOLATION_TYPE;
+        if (hasCause(err, MethodArgumentNotValidException.class) || hasCause(err, ConstraintViolationException.class)) {
+            return ErrorConstants.CONSTRAINT_VIOLATION_TYPE;
+        }
+
         return ErrorConstants.DEFAULT_TYPE;
     }
 
     private String getMappedMessageKey(Throwable err) {
-        if (err instanceof MethodArgumentNotValidException || err instanceof ConstraintViolationException) {
-            return ErrorConstants.ERR_VALIDATION;
-        } else if (err instanceof ConcurrencyFailureException || err.getCause() instanceof ConcurrencyFailureException) {
-            return ErrorConstants.ERR_CONCURRENCY_FAILURE;
-        } else if (err instanceof WebExchangeBindException) {
+        if (
+            hasCause(err, MethodArgumentNotValidException.class) ||
+            hasCause(err, ConstraintViolationException.class) ||
+            hasCause(err, WebExchangeBindException.class)
+        ) {
             return ErrorConstants.ERR_VALIDATION;
         }
+
+        if (hasCause(err, ConcurrencyFailureException.class)) {
+            return ErrorConstants.ERR_CONCURRENCY_FAILURE;
+        }
+
         return null;
     }
 
     private String getCustomizedTitle(Throwable err) {
-        if (
-            err instanceof MethodArgumentNotValidException || err instanceof ConstraintViolationException
-        ) return "Method argument not valid";
+        if (hasCause(err, MethodArgumentNotValidException.class) || hasCause(err, ConstraintViolationException.class)) {
+            return "Method argument not valid";
+        }
+
         return null;
     }
 
@@ -236,13 +243,26 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler implemen
         return err.getCause() != null ? err.getCause().getMessage() : err.getMessage();
     }
 
+    private boolean hasCause(Throwable err, Class<? extends Throwable> exceptionType) {
+        Throwable current = err;
+
+        while (current != null) {
+            if (exceptionType.isInstance(current)) {
+                return true;
+            }
+            current = current.getCause();
+        }
+
+        return false;
+    }
+
     private HttpStatus getMappedStatus(Throwable err) {
-        // Where we disagree with Spring defaults
-        if (err instanceof AccessDeniedException) return HttpStatus.FORBIDDEN;
-        if (err instanceof ConcurrencyFailureException) return HttpStatus.CONFLICT;
-        if (err instanceof BadCredentialsException) return HttpStatus.UNAUTHORIZED;
-        if (err instanceof UsernameNotFoundException) return HttpStatus.UNAUTHORIZED;
-        if (err instanceof ConstraintViolationException) return HttpStatus.BAD_REQUEST;
+        if (hasCause(err, AccessDeniedException.class)) return HttpStatus.FORBIDDEN;
+        if (hasCause(err, ConcurrencyFailureException.class)) return HttpStatus.CONFLICT;
+        if (hasCause(err, BadCredentialsException.class)) return HttpStatus.UNAUTHORIZED;
+        if (hasCause(err, UsernameNotFoundException.class)) return HttpStatus.UNAUTHORIZED;
+        if (hasCause(err, ConstraintViolationException.class)) return HttpStatus.BAD_REQUEST;
+
         return null;
     }
 

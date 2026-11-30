@@ -164,19 +164,22 @@ public class MedecinResource {
         @RequestParam(name = "specialite", defaultValue = "") String specialite
     ) {
         LOG.debug("REST request to search Medecins by name, clinic and specialty");
+
         return medecinService
             .countSearchResults(nom, cliniqueId, specialite)
             .zipWith(medecinService.search(nom, cliniqueId, specialite, pageable).collectList())
-            .map(countWithEntities ->
-                ResponseEntity.ok()
-                    .headers(
-                        PaginationUtil.generatePaginationHttpHeaders(
-                            ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()),
-                            new PageImpl<>(countWithEntities.getT2(), pageable, countWithEntities.getT1())
-                        )
-                    )
-                    .body(countWithEntities.getT2())
-            );
+            .map(countWithEntities -> {
+                var headers = PaginationUtil.generatePaginationHttpHeaders(
+                    ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()),
+                    new PageImpl<>(countWithEntities.getT2(), pageable, countWithEntities.getT1())
+                );
+
+                if (countWithEntities.getT1() == 0) {
+                    headers.remove("Link");
+                }
+
+                return ResponseEntity.ok().headers(headers).body(countWithEntities.getT2());
+            });
     }
 
     /**
@@ -201,15 +204,18 @@ public class MedecinResource {
     @DeleteMapping("/{id}")
     public Mono<ResponseEntity<Void>> deleteMedecin(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Medecin : {}", id);
-        return medecinService
-            .delete(id)
+        return medecinService.existsById(id).flatMap(exists -> {
+            if (!exists) {
+                return Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Medecin not found"));
+            }
 
-            .then(
+            return medecinService.delete(id).then(
                 Mono.just(
                     ResponseEntity.noContent()
                         .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
                         .build()
                 )
             );
+        });
     }
 }
