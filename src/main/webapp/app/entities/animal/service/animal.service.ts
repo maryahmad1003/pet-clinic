@@ -76,6 +76,12 @@ export class AnimalService extends AnimalsService {
     return this.http.get<RestAnimal>(`${this.resourceUrl}/${encodeURIComponent(id)}`).pipe(map(res => this.convertResponseFromServer(res)));
   }
 
+  findByClient(clientId: number): Observable<IAnimal[]> {
+    return this.http
+      .get<RestAnimal[]>(`${this.resourceUrl}/by-client/${encodeURIComponent(clientId)}`)
+      .pipe(map(res => this.convertResponseArrayFromServer(res)));
+  }
+
   query(req?: any): Observable<HttpResponse<IAnimal[]>> {
     const options = createRequestOption(req);
     return this.http

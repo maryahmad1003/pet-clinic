@@ -164,22 +164,39 @@ public class AnimalResource {
     public Mono<ResponseEntity<List<Animal>>> getAllAnimals(
         @org.springdoc.core.annotations.ParameterObject Pageable pageable,
         ServerHttpRequest request,
-        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
+        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload,
+        @RequestParam(name = "espece", required = false) String espece
     ) {
         LOG.debug("REST request to get a page of Animals");
-        return animalService
-            .countAll()
-            .zipWith(animalService.findAll(pageable).collectList())
-            .map(countWithEntities ->
-                ResponseEntity.ok()
-                    .headers(
-                        PaginationUtil.generatePaginationHttpHeaders(
-                            ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()),
-                            new PageImpl<>(countWithEntities.getT2(), pageable, countWithEntities.getT1())
-                        )
+        String normalizedEspece = espece == null ? "" : espece.trim();
+        boolean filterByEspece = !normalizedEspece.isEmpty();
+        Mono<Long> count = filterByEspece ? animalService.countByEspece(normalizedEspece) : animalService.countAll();
+        Mono<List<Animal>> animals = (
+            filterByEspece ? animalService.findByEspece(normalizedEspece, pageable) : animalService.findAll(pageable)
+        ).collectList();
+
+        return count.zipWith(animals).map(countWithEntities ->
+            ResponseEntity.ok()
+                .headers(
+                    PaginationUtil.generatePaginationHttpHeaders(
+                        ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()),
+                        new PageImpl<>(countWithEntities.getT2(), pageable, countWithEntities.getT1())
                     )
-                    .body(countWithEntities.getT2())
-            );
+                )
+                .body(countWithEntities.getT2())
+        );
+    }
+
+    /**
+     * {@code GET /animals/by-client/:clientId} : get the animals associated with a client.
+     *
+     * @param clientId the identifier of the client.
+     * @return the list of associated animals, or an empty list if none are associated.
+     */
+    @GetMapping(value = "/by-client/{clientId}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<List<Animal>>> getAnimalsByClient(@PathVariable("clientId") Long clientId) {
+        LOG.debug("REST request to get Animals for Client : {}", clientId);
+        return animalService.findByClient(clientId).collectList().map(ResponseEntity::ok);
     }
 
     /**

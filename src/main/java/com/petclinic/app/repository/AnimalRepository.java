@@ -16,6 +16,10 @@ import reactor.core.publisher.Mono;
 public interface AnimalRepository extends ReactiveCrudRepository<Animal, Long>, AnimalRepositoryInternal {
     Flux<Animal> findAllBy(Pageable pageable);
 
+    Flux<Animal> findByEspeceIgnoreCase(String espece, Pageable pageable);
+
+    Mono<Long> countByEspeceIgnoreCase(String espece);
+
     @Override
     Mono<Animal> findOneWithEagerRelationships(Long id);
 

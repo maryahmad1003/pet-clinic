@@ -9,6 +9,8 @@ import static org.hamcrest.Matchers.is;
 import com.petclinic.app.IntegrationTest;
 import com.petclinic.app.domain.Client;
 import com.petclinic.app.repository.ClientRepository;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterEach;
@@ -64,6 +66,8 @@ class ClientResourceIT {
 
     private Client insertedClient;
 
+    private final List<Client> insertedSearchClients = new ArrayList<>();
+
     /**
      * Create an entity for this test.
      *
@@ -103,7 +107,15 @@ class ClientResourceIT {
             clientRepository.delete(insertedClient).block();
             insertedClient = null;
         }
+        insertedSearchClients.forEach(savedClient -> clientRepository.delete(savedClient).block());
+        insertedSearchClients.clear();
         deleteEntities(template);
+    }
+
+    private Client saveSearchClient(Client client) {
+        Client savedClient = clientRepository.save(client).block();
+        insertedSearchClients.add(savedClient);
+        return savedClient;
     }
 
     @Test
@@ -216,6 +228,107 @@ class ClientResourceIT {
             .value(hasItem(DEFAULT_ADRESSE))
             .jsonPath("$.[*].telephone")
             .value(hasItem(DEFAULT_TELEPHONE));
+    }
+
+    @Test
+    void searchClientsByPartialNameIgnoresCaseAndKeepsPagination() {
+        saveSearchClient(new Client().nom("Dupont").prenom("A"));
+        saveSearchClient(new Client().nom("DUPONT").prenom("B"));
+        saveSearchClient(new Client().nom("Martin").prenom("C"));
+
+        webTestClient
+            .get()
+            .uri(ENTITY_API_URL + "?nom=pon&page=0&size=1&sort=nom,asc")
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectHeader()
+            .valueEquals("X-Total-Count", "2")
+            .expectBodyList(Client.class)
+            .hasSize(1);
+    }
+
+    @Test
+    void searchClientsByExactName() {
+        saveSearchClient(new Client().nom("Dupont").prenom("A"));
+
+        webTestClient
+            .get()
+            .uri(ENTITY_API_URL + "?nom=Dupont")
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectHeader()
+            .valueEquals("X-Total-Count", "1")
+            .expectBody()
+            .jsonPath("$.[0].nom")
+            .isEqualTo("Dupont");
+    }
+
+    @Test
+    void searchClientsByNameReturnsEmptyListWhenNoMatchExists() {
+        saveSearchClient(new Client().nom("Dupont").prenom("A"));
+
+        webTestClient
+            .get()
+            .uri(ENTITY_API_URL + "?nom=introuvable")
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectHeader()
+            .valueEquals("X-Total-Count", "0")
+            .expectBody()
+            .json("[]");
+    }
+
+    @Test
+    void emptyNameSearchReturnsAllClients() {
+        saveSearchClient(new Client().nom("Dupont").prenom("A"));
+
+        webTestClient
+            .get()
+            .uri(uriBuilder -> uriBuilder.path(ENTITY_API_URL).queryParam("nom", "  ").build())
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectHeader()
+            .valueEquals("X-Total-Count", "1")
+            .expectBody()
+            .jsonPath("$.[0].nom")
+            .isEqualTo("Dupont");
+    }
+
+    @Test
+    void searchTreatsLikeWildcardsAsLiteralCharactersAndSupportsApostrophes() {
+        saveSearchClient(new Client().nom("50% Chat").prenom("A"));
+        saveSearchClient(new Client().nom("50x Chat").prenom("B"));
+        saveSearchClient(new Client().nom("Jean_Paul").prenom("C"));
+        saveSearchClient(new Client().nom("JeanXPaul").prenom("D"));
+        saveSearchClient(new Client().nom("O'Neil").prenom("E"));
+        saveSearchClient(new Client().nom("ONeil").prenom("F"));
+
+        assertSearchMatchesOnly("%", "50% Chat");
+        assertSearchMatchesOnly("_", "Jean_Paul");
+        assertSearchMatchesOnly("'", "O'Neil");
+    }
+
+    private void assertSearchMatchesOnly(String searchTerm, String expectedName) {
+        webTestClient
+            .get()
+            .uri(uriBuilder -> uriBuilder.path(ENTITY_API_URL).queryParam("nom", searchTerm).build())
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectHeader()
+            .valueEquals("X-Total-Count", "1")
+            .expectBody()
+            .jsonPath("$.[0].nom")
+            .isEqualTo(expectedName);
     }
 
     @Test

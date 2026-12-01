@@ -155,6 +155,90 @@ describe('Client Management Component', () => {
     expect(routerNavigateSpy).toHaveBeenCalled();
   });
 
+  it('should debounce search input and navigate to the first page with the current sort', async () => {
+    TestBed.tick();
+    httpMock.expectOne({ method: 'GET' }).flush([], { headers: { 'X-Total-Count': '0' } });
+    await vi.runAllTimersAsync();
+
+    comp.page.set(3);
+    comp.sortState.set({ predicate: 'id', order: 'desc' });
+
+    comp.search('Du');
+    comp.search(' Dupont ');
+
+    expect(routerNavigateSpy).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(routerNavigateSpy).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        queryParams: expect.objectContaining({
+          page: 1,
+          sort: ['id,desc'],
+          nom: 'Dupont',
+        }),
+      }),
+    );
+  });
+
+  it('should clear the search term while preserving the current sort', async () => {
+    TestBed.tick();
+    httpMock.expectOne({ method: 'GET' }).flush([], { headers: { 'X-Total-Count': '0' } });
+    await vi.runAllTimersAsync();
+
+    const route = TestBed.inject(ActivatedRoute);
+    Object.defineProperty(route, 'snapshot', {
+      value: { ...route.snapshot, queryParamMap: convertToParamMap({ page: '3', sort: 'id,desc', nom: 'Dupont' }) },
+    });
+    comp.searchTerm.set('Dupont');
+    comp.sortState.set({ predicate: 'id', order: 'desc' });
+
+    comp.resetSearch();
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(routerNavigateSpy).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        queryParams: expect.objectContaining({
+          page: 1,
+          sort: ['id,desc'],
+          nom: null,
+        }),
+      }),
+    );
+  });
+
+  it('should preserve the search term in the URL when changing page', () => {
+    comp.searchTerm.set('Dupont');
+    comp.sortState.set({ predicate: 'nom', order: 'asc' });
+
+    comp.navigateToPage(2);
+
+    expect(routerNavigateSpy).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        queryParams: expect.objectContaining({
+          page: 2,
+          sort: ['nom,asc'],
+          nom: 'Dupont',
+        }),
+      }),
+    );
+  });
+
+  it('should show a search-specific message when there are no matches', async () => {
+    TestBed.tick();
+    const request = httpMock.expectOne({ method: 'GET' });
+    request.flush([], { headers: { 'X-Total-Count': '0' } });
+    await vi.runAllTimersAsync();
+
+    comp.searchTerm.set('Introuvable');
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('petclinicApp.client.home.searchNotFound');
+  });
+
   it('should calculate the sort attribute for an id', () => {
     // WHEN
     TestBed.tick();

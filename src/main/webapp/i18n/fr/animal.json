@@ -4,6 +4,9 @@
       "home": {
         "title": "Animals",
         "refreshListLabel": "Actualiser la liste",
+        "filterSpecies": "Filtrer par espèce",
+        "resetSpeciesFilter": "Réinitialiser",
+        "noSpeciesMatch": "Aucun animal ne correspond à cette espèce.",
         "createLabel": "Créer un nouveau Animal",
         "createOrEditLabel": "Créer ou éditer un Animal",
         "notFound": "Aucun Animal trouvé"
