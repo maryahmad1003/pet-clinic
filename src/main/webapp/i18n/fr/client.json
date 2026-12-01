@@ -4,6 +4,9 @@
       "home": {
         "title": "Clients",
         "refreshListLabel": "Actualiser la liste",
+        "searchLabel": "Rechercher un client par nom",
+        "resetSearch": "Réinitialiser",
+        "searchNotFound": "Aucun client ne correspond à cette recherche",
         "createLabel": "Créer un nouveau Client",
         "createOrEditLabel": "Créer ou éditer un Client",
         "notFound": "Aucun Client trouvé"
@@ -15,7 +18,11 @@
         "question": "Êtes-vous certain de vouloir supprimer le Client {{ id }} ?"
       },
       "detail": {
-        "title": "Client"
+        "title": "Client",
+        "animalsTitle": "Animaux du client",
+        "animalsLoading": "Chargement des animaux...",
+        "animalsError": "Les animaux de ce client n'ont pas pu être chargés.",
+        "animalsEmpty": "Ce client ne possède aucun animal."
       },
       "id": "ID",
       "nom": "Nom",

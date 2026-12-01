@@ -24,9 +24,36 @@
 
   <jhi-alert />
 
+  <div class="input-group mb-3" role="search">
+    <label
+      id="animal-species-filter-label"
+      class="visually-hidden"
+      for="animal-species-filter"
+      jhiTranslate="petclinicApp.animal.home.filterSpecies"
+    >
+      Filtrer par espèce
+    </label>
+    <input
+      #speciesFilter
+      id="animal-species-filter"
+      type="search"
+      class="form-control"
+      [value]="espece()"
+      aria-labelledby="animal-species-filter-label"
+      (input)="searchEspece(speciesFilter.value)"
+    />
+    <button type="button" class="btn btn-outline-secondary" (click)="resetEspece()" [disabled]="!espece()">
+      <span jhiTranslate="petclinicApp.animal.home.resetSpeciesFilter">Réinitialiser</span>
+    </button>
+  </div>
+
   @if (animals().length === 0) {
     <div class="alert alert-warning" id="no-result">
-      <span jhiTranslate="petclinicApp.animal.home.notFound">Aucun Animal trouvé</span>
+      @if (espece().trim()) {
+        <span jhiTranslate="petclinicApp.animal.home.noSpeciesMatch">Aucun animal ne correspond à cette espèce.</span>
+      } @else {
+        <span jhiTranslate="petclinicApp.animal.home.notFound">Aucun Animal trouvé</span>
+      }
     </div>
   } @else {
     <div class="table-responsive table-entities" id="entities">

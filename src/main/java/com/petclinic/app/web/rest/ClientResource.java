@@ -162,22 +162,27 @@ public class ClientResource {
     @GetMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
     public Mono<ResponseEntity<List<Client>>> getAllClients(
         @org.springdoc.core.annotations.ParameterObject Pageable pageable,
-        ServerHttpRequest request
+        ServerHttpRequest request,
+        @RequestParam(name = "nom", required = false) String nom
     ) {
         LOG.debug("REST request to get a page of Clients");
-        return clientService
-            .countAll()
-            .zipWith(clientService.findAll(pageable).collectList())
-            .map(countWithEntities ->
-                ResponseEntity.ok()
-                    .headers(
-                        PaginationUtil.generatePaginationHttpHeaders(
-                            ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()),
-                            new PageImpl<>(countWithEntities.getT2(), pageable, countWithEntities.getT1())
-                        )
+        String searchTerm = nom == null ? "" : nom.trim();
+        boolean hasSearchTerm = !searchTerm.isEmpty();
+        Mono<Long> count = hasSearchTerm ? clientService.countByNom(searchTerm) : clientService.countAll();
+        Mono<List<Client>> clients = (
+            hasSearchTerm ? clientService.searchByNom(searchTerm, pageable) : clientService.findAll(pageable)
+        ).collectList();
+
+        return count.zipWith(clients).map(countWithEntities ->
+            ResponseEntity.ok()
+                .headers(
+                    PaginationUtil.generatePaginationHttpHeaders(
+                        ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()),
+                        new PageImpl<>(countWithEntities.getT2(), pageable, countWithEntities.getT1())
                     )
-                    .body(countWithEntities.getT2())
-            );
+                )
+                .body(countWithEntities.getT2())
+        );
     }
 
     /**

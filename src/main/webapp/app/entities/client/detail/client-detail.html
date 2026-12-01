@@ -33,6 +33,51 @@
           </dd>
         </dl>
 
+        <section aria-labelledby="client-animals-heading" data-cy="clientAnimalsSection">
+          <h3 id="client-animals-heading" jhiTranslate="petclinicApp.client.detail.animalsTitle">Animaux du client</h3>
+
+          @if (animalsLoading()) {
+            <p role="status" data-cy="clientAnimalsLoading" jhiTranslate="petclinicApp.client.detail.animalsLoading">
+              Chargement des animaux...
+            </p>
+          } @else if (animalsError()) {
+            <p class="alert alert-danger" role="alert" data-cy="clientAnimalsError" jhiTranslate="petclinicApp.client.detail.animalsError">
+              Les animaux de ce client n'ont pas pu être chargés.
+            </p>
+          } @else if (animals().length === 0) {
+            <p data-cy="clientAnimalsEmpty" jhiTranslate="petclinicApp.client.detail.animalsEmpty">Ce client ne possède aucun animal.</p>
+          } @else {
+            <div class="table-responsive">
+              <table class="table table-striped" data-cy="clientAnimalsTable">
+                <thead>
+                  <tr>
+                    <th scope="col"><span jhiTranslate="petclinicApp.animal.nom">Nom</span></th>
+                    <th scope="col"><span jhiTranslate="petclinicApp.animal.espece">Espèce</span></th>
+                    <th scope="col"><span jhiTranslate="petclinicApp.animal.dateNaissance">Date de naissance</span></th>
+                    <th scope="col"><span jhiTranslate="petclinicApp.animal.poids">Poids</span></th>
+                    <th scope="col"><span jhiTranslate="entity.action.view">Voir</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (animal of animals(); track animal.id) {
+                    <tr>
+                      <td>{{ animal.nom }}</td>
+                      <td>{{ animal.espece }}</td>
+                      <td>{{ animal.dateNaissance | formatMediumDate }}</td>
+                      <td>{{ animal.poids }}</td>
+                      <td>
+                        <a [routerLink]="['/animal', animal.id, 'view']" [attr.aria-label]="animal.nom">
+                          <span jhiTranslate="entity.action.view">Voir</span>
+                        </a>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+
         <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
           <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Retour</span>
         </button>

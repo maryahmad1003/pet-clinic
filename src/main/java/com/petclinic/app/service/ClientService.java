@@ -83,12 +83,36 @@ public class ClientService {
     }
 
     /**
+     * Search clients by a partial, case-insensitive name.
+     *
+     * @param nom the part of the name to search for.
+     * @param pageable the pagination information.
+     * @return the matching clients for the requested page.
+     */
+    @Transactional(readOnly = true)
+    public Flux<Client> searchByNom(String nom, Pageable pageable) {
+        LOG.debug("Request to search Clients by name : {}", nom);
+        return clientRepository.findByNomContainingIgnoreCase(nom, pageable);
+    }
+
+    /**
      * Returns the number of clients available.
      * @return the number of entities in the database.
      *
      */
     public Mono<Long> countAll() {
         return clientRepository.count();
+    }
+
+    /**
+     * Count clients matching a partial, case-insensitive name.
+     *
+     * @param nom the part of the name to search for.
+     * @return the number of matching clients.
+     */
+    @Transactional(readOnly = true)
+    public Mono<Long> countByNom(String nom) {
+        return clientRepository.countByNomContainingIgnoreCase(nom);
     }
 
     /**

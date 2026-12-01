@@ -155,6 +155,87 @@ describe('Animal Management Component', () => {
     expect(routerNavigateSpy).toHaveBeenCalled();
   });
 
+  it('should debounce the species filter and navigate to the first page with the current sort', async () => {
+    TestBed.tick();
+    httpMock.expectOne({ method: 'GET' }).flush([], { headers: { 'X-Total-Count': '0' } });
+    await vi.runAllTimersAsync();
+
+    comp.page.set(3);
+    comp.sortState.set({ predicate: 'nom', order: 'asc' });
+    comp.searchEspece(' Ch');
+    comp.searchEspece(' Chat ');
+
+    expect(routerNavigateSpy).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(routerNavigateSpy).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ page: 1, sort: ['nom,asc'], espece: 'Chat' }),
+      }),
+    );
+  });
+
+  it('should preserve the species filter when changing page or sort', () => {
+    comp.espece.set('Chat');
+
+    comp.navigateToPage(2);
+    expect(routerNavigateSpy).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ queryParams: expect.objectContaining({ page: 2, espece: 'Chat' }) }),
+    );
+
+    comp.navigateToWithComponentValues({ predicate: 'nom', order: 'asc' });
+    expect(routerNavigateSpy).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ queryParams: expect.objectContaining({ page: 1, sort: ['nom,asc'], espece: 'Chat' }) }),
+    );
+  });
+
+  it('should send the normalized species filter to the backend', async () => {
+    TestBed.tick();
+    httpMock.expectOne({ method: 'GET' }).flush([], { headers: { 'X-Total-Count': '0' } });
+    await vi.runAllTimersAsync();
+
+    comp.espece.set(' Chat ');
+    comp.load();
+    TestBed.tick();
+
+    const request = httpMock.expectOne(req => req.url.endsWith('api/animals') && req.params.get('espece') === 'Chat');
+    request.flush([], { headers: { 'X-Total-Count': '0' } });
+  });
+
+  it('should reset the species filter in the URL', async () => {
+    TestBed.tick();
+    httpMock.expectOne({ method: 'GET' }).flush([], { headers: { 'X-Total-Count': '0' } });
+    await vi.runAllTimersAsync();
+
+    const route = TestBed.inject(ActivatedRoute);
+    Object.defineProperty(route, 'snapshot', {
+      value: { ...route.snapshot, queryParamMap: convertToParamMap({ page: '2', sort: 'id,desc', espece: 'Chat' }) },
+    });
+    comp.espece.set('Chat');
+
+    comp.resetEspece();
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(routerNavigateSpy).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ queryParams: expect.objectContaining({ page: 1, sort: ['id,desc'], espece: null }) }),
+    );
+  });
+
+  it('should show the translated no-match message when the species filter has no results', async () => {
+    fixture.detectChanges();
+    TestBed.tick();
+    httpMock.expectOne({ method: 'GET' }).flush([], { headers: { 'X-Total-Count': '0' } });
+    await vi.runAllTimersAsync();
+    comp.espece.set('Oiseau');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('petclinicApp.animal.home.noSpeciesMatch');
+  });
+
   it('should calculate the sort attribute for an id', () => {
     // WHEN
     TestBed.tick();

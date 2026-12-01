@@ -83,6 +83,42 @@ public class AnimalService {
     }
 
     /**
+     * Get animals matching an exact species, ignoring case.
+     *
+     * @param espece the species to match.
+     * @param pageable the pagination information.
+     * @return the matching animals for the requested page.
+     */
+    @Transactional(readOnly = true)
+    public Flux<Animal> findByEspece(String espece, Pageable pageable) {
+        LOG.debug("Request to get Animals by species : {}", espece);
+        return animalRepository.findByEspeceIgnoreCase(espece, pageable);
+    }
+
+    /**
+     * Count animals matching an exact species, ignoring case.
+     *
+     * @param espece the species to match.
+     * @return the number of matching animals.
+     */
+    @Transactional(readOnly = true)
+    public Mono<Long> countByEspece(String espece) {
+        return animalRepository.countByEspeceIgnoreCase(espece);
+    }
+
+    /**
+     * Get all animals belonging to a client.
+     *
+     * @param clientId the identifier of the client.
+     * @return the animals associated with the client.
+     */
+    @Transactional(readOnly = true)
+    public Flux<Animal> findByClient(Long clientId) {
+        LOG.debug("Request to get Animals for Client : {}", clientId);
+        return animalRepository.findByClient(clientId);
+    }
+
+    /**
      * Get all the animals with eager load of many-to-many relationships.
      *
      * @return the list of entities.

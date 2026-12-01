@@ -10,10 +10,14 @@ import static org.mockito.Mockito.*;
 
 import com.petclinic.app.IntegrationTest;
 import com.petclinic.app.domain.Animal;
+import com.petclinic.app.domain.Client;
 import com.petclinic.app.repository.AnimalRepository;
+import com.petclinic.app.repository.ClientRepository;
 import com.petclinic.app.service.AnimalService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterEach;
@@ -64,6 +68,9 @@ class AnimalResourceIT {
     @Autowired
     private AnimalRepository animalRepository;
 
+    @Autowired
+    private ClientRepository clientRepository;
+
     @Mock
     private AnimalRepository animalRepositoryMock;
 
@@ -79,6 +86,10 @@ class AnimalResourceIT {
     private Animal animal;
 
     private Animal insertedAnimal;
+
+    private final List<Animal> insertedClientAnimals = new ArrayList<>();
+
+    private final List<Client> insertedClients = new ArrayList<>();
 
     /**
      * Create an entity for this test.
@@ -119,7 +130,203 @@ class AnimalResourceIT {
             animalRepository.delete(insertedAnimal).block();
             insertedAnimal = null;
         }
+        insertedClientAnimals.forEach(inserted -> animalRepository.delete(inserted).block());
+        insertedClientAnimals.clear();
         deleteEntities(template);
+        insertedClients.forEach(inserted -> clientRepository.delete(inserted).block());
+        insertedClients.clear();
+    }
+
+    private Client saveTestClient(String name) {
+        Client saved = clientRepository.save(new Client().nom(name).prenom("Test")).block();
+        insertedClients.add(saved);
+        return saved;
+    }
+
+    private Animal saveAnimalForClient(Client client, String name) {
+        Animal animal = createEntity()
+            .nom(name)
+            .espece("Chat")
+            .dateNaissance(LocalDate.of(2020, 1, 2))
+            .poids(new BigDecimal("4.5"));
+        animal.setClientId(client.getId());
+        Animal saved = animalRepository.save(animal).block();
+        insertedClientAnimals.add(saved);
+        return saved;
+    }
+
+    private Animal saveTestAnimal(String name, String species) {
+        Animal saved = animalRepository.save(createEntity().nom(name).espece(species)).block();
+        insertedClientAnimals.add(saved);
+        return saved;
+    }
+
+    @Test
+    void getAnimalsByClientReturnsOnlyAnimalsForThatClient() {
+        Client client = saveTestClient("Client avec animaux");
+        Client otherClient = saveTestClient("Autre client");
+        saveAnimalForClient(client, "Milo");
+        saveAnimalForClient(client, "Luna");
+        saveAnimalForClient(otherClient, "Tara");
+
+        webTestClient
+            .get()
+            .uri(ENTITY_API_URL + "/by-client/{clientId}", client.getId())
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectBody()
+            .jsonPath("$.length()")
+            .isEqualTo(2)
+            .jsonPath("$.[0].clientId")
+            .isEqualTo(client.getId().intValue())
+            .jsonPath("$.[1].clientId")
+            .isEqualTo(client.getId().intValue())
+            .jsonPath("$.[*].nom")
+            .value(hasItem("Milo"))
+            .jsonPath("$.[*].nom")
+            .value(hasItem("Luna"));
+    }
+
+    @Test
+    void getAnimalsByClientReturnsEmptyListWhenClientHasNoAnimals() {
+        Client client = saveTestClient("Client sans animaux");
+
+        webTestClient
+            .get()
+            .uri(ENTITY_API_URL + "/by-client/{clientId}", client.getId())
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectBody()
+            .json("[]");
+    }
+
+    @Test
+    void getAnimalsByUnknownClientReturnsEmptyList() {
+        webTestClient
+            .get()
+            .uri(ENTITY_API_URL + "/by-client/{clientId}", Long.MAX_VALUE)
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectBody()
+            .json("[]");
+    }
+
+    @Test
+    void filterAnimalsBySpeciesIgnoresCaseAndSpacesAndKeepsPaginationAndTotalConsistent() {
+        saveTestAnimal("Milo", "Chat");
+        saveTestAnimal("Luna", "Chat");
+        saveTestAnimal("Pipo", "Chat");
+        saveTestAnimal("Minou", "Chat domestique");
+        saveTestAnimal("Tara", "Chien");
+
+        webTestClient
+            .get()
+            .uri(uriBuilder ->
+                uriBuilder
+                    .path(ENTITY_API_URL)
+                    .queryParam("espece", " cHaT ")
+                    .queryParam("page", 0)
+                    .queryParam("size", 2)
+                    .queryParam("sort", "nom,asc")
+                    .build()
+            )
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectHeader()
+            .valueEquals("X-Total-Count", "3")
+            .expectBody()
+            .jsonPath("$.length()")
+            .isEqualTo(2)
+            .jsonPath("$.[0].nom")
+            .isEqualTo("Luna")
+            .jsonPath("$.[1].nom")
+            .isEqualTo("Milo");
+
+        webTestClient
+            .get()
+            .uri(uriBuilder ->
+                uriBuilder
+                    .path(ENTITY_API_URL)
+                    .queryParam("espece", "CHAT")
+                    .queryParam("page", 1)
+                    .queryParam("size", 2)
+                    .queryParam("sort", "nom,asc")
+                    .build()
+            )
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectHeader()
+            .valueEquals("X-Total-Count", "3")
+            .expectBody()
+            .jsonPath("$.length()")
+            .isEqualTo(1)
+            .jsonPath("$.[0].nom")
+            .isEqualTo("Pipo");
+    }
+
+    @Test
+    void filterAnimalsBySpeciesReturnsNoResultsWhenSpeciesDoesNotMatch() {
+        saveTestAnimal("Milo", "Chat");
+
+        webTestClient
+            .get()
+            .uri(uriBuilder -> uriBuilder.path(ENTITY_API_URL).queryParam("espece", "Oiseau").build())
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectHeader()
+            .valueEquals("X-Total-Count", "0")
+            .expectBody()
+            .json("[]");
+    }
+
+    @Test
+    void absentSpeciesFilterReturnsAllAnimals() {
+        saveTestAnimal("Milo", "Chat");
+        saveTestAnimal("Tara", "Chien");
+
+        webTestClient
+            .get()
+            .uri(ENTITY_API_URL)
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectHeader()
+            .valueEquals("X-Total-Count", "2")
+            .expectBody()
+            .jsonPath("$.length()")
+            .isEqualTo(2);
+    }
+
+    @Test
+    void emptySpeciesFilterReturnsAllAnimals() {
+        saveTestAnimal("Milo", "Chat");
+        saveTestAnimal("Tara", "Chien");
+
+        webTestClient
+            .get()
+            .uri(uriBuilder -> uriBuilder.path(ENTITY_API_URL).queryParam("espece", "  ").build())
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectHeader()
+            .valueEquals("X-Total-Count", "2")
+            .expectBody()
+            .jsonPath("$.length()")
+            .isEqualTo(2);
     }
 
     @Test
