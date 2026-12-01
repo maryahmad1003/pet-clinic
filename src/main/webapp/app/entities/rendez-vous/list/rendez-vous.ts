@@ -36,6 +36,7 @@ import { RendezVousService } from '../service/rendez-vous.service';
 })
 export class RendezVous {
   readonly rendezVouses = signal<IRendezVous[]>([]);
+  readonly dateFilter = signal('');
 
   sortState = sortStateSignal({});
 
@@ -103,10 +104,20 @@ export class RendezVous {
     this.handleNavigation(page, this.sortState());
   }
 
+  onDateFilterChange(date: string): void {
+    this.dateFilter.set(date);
+    const sortState = date ? { predicate: 'heure', order: 'asc' as const } : this.sortState();
+    this.sortState.set(sortState);
+    this.handleNavigation(1, sortState);
+  }
+
   protected fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
     const page = params.get(PAGE_HEADER);
     this.page.set(+(page ?? 1));
-    this.sortState.set(this.sortService.parseSortParam(params.get(SORT) ?? data[DEFAULT_SORT_DATA]));
+    const date = params.get('date') ?? '';
+    this.dateFilter.set(date);
+    const defaultSort = date ? 'heure,asc' : data[DEFAULT_SORT_DATA];
+    this.sortState.set(this.sortService.parseSortParam(params.get(SORT) ?? defaultSort));
   }
 
   protected fillComponentAttributesFromResponseBody(data: IRendezVous[]): IRendezVous[] {
@@ -125,6 +136,9 @@ export class RendezVous {
       eagerload: true,
       sort: this.sortService.buildSortParam(this.sortState()),
     };
+    if (this.dateFilter()) {
+      queryObject.date = this.dateFilter();
+    }
     this.rendezVousService.rendezVousesParams.set(queryObject);
   }
 
@@ -133,6 +147,7 @@ export class RendezVous {
       page,
       size: this.itemsPerPage(),
       sort: this.sortService.buildSortParam(sortState),
+      ...(this.dateFilter() ? { date: this.dateFilter() } : {}),
     };
 
     this.router.navigate(['./'], {

@@ -4,11 +4,15 @@ import com.petclinic.app.domain.Animal;
 import com.petclinic.app.domain.Clinique;
 import com.petclinic.app.domain.Medecin;
 import com.petclinic.app.domain.RendezVous;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.r2dbc.convert.R2dbcConverter;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.data.r2dbc.dialect.R2dbcDialect;
+import org.springframework.data.relational.core.query.Criteria;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
@@ -46,6 +50,16 @@ class RendezVousRepositoryInternalImpl extends AbstractR2dbcRepository<RendezVou
     @Override
     protected Map<String, String> sortColumns() {
         return SORT_COLUMNS;
+    }
+
+    @Override
+    public Flux<RendezVous> findAllByDate(LocalDate date, Pageable pageable) {
+        return findAllBy(Criteria.where("date").is(date), pageable);
+    }
+
+    @Override
+    public Mono<Long> countAllByDate(LocalDate date) {
+        return countBy(Criteria.where("date").is(date));
     }
 
     @Override

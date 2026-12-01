@@ -20,6 +20,31 @@
     </div>
   </h2>
 
+  <div class="mb-3 d-flex align-items-end gap-2">
+    <div>
+      <label class="form-label" for="date-filter" jhiTranslate="petclinicApp.rendezVous.home.dayFilter"
+        >Afficher les rendez-vous du jour</label
+      >
+      <input
+        id="date-filter"
+        class="form-control"
+        type="date"
+        [value]="dateFilter()"
+        (change)="onDateFilterChange($any($event.target).value)"
+      />
+    </div>
+    @if (dateFilter()) {
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="onDateFilterChange('')"
+        jhiTranslate="petclinicApp.rendezVous.home.clearDayFilter"
+      >
+        Afficher tous les rendez-vous
+      </button>
+    }
+  </div>
+
   <jhi-alert-error />
 
   <jhi-alert />
