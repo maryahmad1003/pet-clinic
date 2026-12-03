@@ -6,6 +6,8 @@ Cette application gère les cliniques vétérinaires, les médecins, les clients
 
 La phase 3 couvre la planification des rendez-vous : date et heure, motif, animal, médecin et clinique, contrôles métier, filtre par jour et tests. Le guide détaillé explique le parcours d'une requête et comment modifier ou vérifier cette fonctionnalité : [Documentation de la phase Rendez-vous](docs/phase-3-rendez-vous.md).
 
+Les phases suivantes sont documentées dans [Recherche et tableau de bord](docs/phase-4-recherche-dashboard.md) et [Consolidation finale](docs/phase-5-consolidation.md). Le dépôt comprend aussi un [journal d'apprentissage hebdomadaire](docs/journal-apprentissage/README.md) et l'[historique des demandes de fusion](docs/pull-requests/README.md).
+
 ## Fonctionnalités du projet
 
 PetClinic est une application web de gestion de cliniques vétérinaires.
@@ -52,6 +54,17 @@ La gestion des rendez-vous intègre plusieurs contrôles :
 - **Tests** : JUnit, tests d'intégration et tests Angular.
 - **Environnement** : Maven et Docker.
 
+### Architecture et modules
+
+- **Cliniques et médecins** : API REST, services JPA et écrans de gestion.
+- **Clients et animaux** : API réactive R2DBC, services et écrans de gestion.
+- **Rendez-vous** : API R2DBC, règles de validation, filtre par date et association avec animal, médecin et clinique. Les détails sont dans le guide de la [phase 3](docs/phase-3-rendez-vous.md).
+- **Recherche** : endpoint global `/api/search` et recherche paginée `q` dans chacune des cinq listes métier.
+- **Tableau de bord** : composants Angular branchés sur deux endpoints REST de comptage.
+- **Internationalisation** : traductions françaises sous `src/main/webapp/i18n/fr/`.
+
+Le JDL partagé se trouve dans [`petclinic.jdl`](petclinic.jdl). Les contraintes relationnelles et d'unicité qui nécessitent un contrôle SQL complémentaire sont appliquées par Liquibase.
+
 ### Lancer l'application en développement
 
 Prérequis : Node.js **24.21 ou plus récent**, Java/Maven et Docker si tu veux démarrer la base MySQL avec le dépôt.
@@ -67,6 +80,8 @@ Dans un deuxième terminal, démarre l'interface Angular :
 ```bash
 npm start
 ```
+
+Sous Windows PowerShell, les exécutables `.cmd` du dépôt peuvent être utilisés : `& .\npmw.cmd install`, `& .\npmw.cmd run docker:db:up`, `& .\npmw.cmd run backend:start`, puis `& .\npmw.cmd start` dans un second terminal.
 
 L'interface est disponible sur [http://localhost:4200](http://localhost:4200) et l'API Spring Boot sur [http://localhost:8080](http://localhost:8080). Les paramètres de connexion à la base sont définis dans les fichiers `src/main/resources/config/application-*.yml`.
 
