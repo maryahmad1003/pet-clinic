@@ -110,7 +110,7 @@ export class RendezVousUpdate implements OnInit {
 
   protected loadRelationshipsOptions(): void {
     this.animalService
-      .query()
+      .query({ page: 0, size: 1000 })
       .pipe(map((res: HttpResponse<IAnimal[]>) => res.body ?? []))
       .pipe(map((animals: IAnimal[]) => this.animalService.addAnimalToCollectionIfMissing<IAnimal>(animals, this.rendezVous?.animal)))
       .subscribe((animals: IAnimal[]) => this.animalsSharedCollection.set(animals));

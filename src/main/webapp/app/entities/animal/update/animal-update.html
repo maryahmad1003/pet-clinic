@@ -98,7 +98,7 @@
           >
             <option [ngValue]="null"></option>
             @for (clientOption of clientsSharedCollection(); track $index) {
-              <option [ngValue]="clientOption">{{ clientOption.nom }}</option>
+              <option [ngValue]="clientOption">{{ clientOption.prenom }} {{ clientOption.nom }}</option>
             }
           </select>
         </div>
