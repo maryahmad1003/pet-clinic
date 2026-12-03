@@ -76,6 +76,31 @@ export class RendezVousUpdate implements OnInit {
     }
   }
 
+  onMedecinChange(): void {
+    const medecin = this.selectedMedecinOption();
+    const clinique = medecin?.clinique;
+    if (!clinique) {
+      this.editForm.controls.clinique.setValue(null);
+      return;
+    }
+
+    const selectedClinic = this.cliniquesSharedCollection().find(option => option.id === clinique.id) ?? clinique;
+    this.editForm.controls.clinique.setValue(selectedClinic);
+  }
+
+  availableCliniqueOptions(): IClinique[] {
+    const medecin = this.selectedMedecinOption();
+    if (!medecin) {
+      return this.cliniquesSharedCollection();
+    }
+    const clinique = medecin.clinique;
+    if (!clinique) {
+      return [];
+    }
+    const availableClinics = this.cliniquesSharedCollection().filter(option => option.id === clinique.id);
+    return availableClinics.length > 0 ? availableClinics : [clinique];
+  }
+
   protected subscribeToSaveResponse(result: Observable<IRendezVous | null>): void {
     result.pipe(finalize(() => this.onSaveFinalize())).subscribe({
       next: () => this.onSaveSuccess(),
@@ -121,7 +146,14 @@ export class RendezVousUpdate implements OnInit {
       .pipe(
         map((medecins: IMedecin[]) => this.medecinService.addMedecinToCollectionIfMissing<IMedecin>(medecins, this.rendezVous?.medecin)),
       )
-      .subscribe((medecins: IMedecin[]) => this.medecinsSharedCollection.set(medecins));
+      .subscribe((medecins: IMedecin[]) => {
+        this.medecinsSharedCollection.set(medecins);
+        const selectedMedecinId = this.editForm.controls.medecin.value?.id;
+        const selectedMedecin = medecins.find(medecin => medecin.id === selectedMedecinId);
+        if (selectedMedecin) {
+          this.editForm.controls.medecin.setValue(selectedMedecin);
+        }
+      });
 
     this.cliniqueService
       .query()
@@ -132,5 +164,13 @@ export class RendezVousUpdate implements OnInit {
         ),
       )
       .subscribe((cliniques: IClinique[]) => this.cliniquesSharedCollection.set(cliniques));
+  }
+
+  private selectedMedecinOption(): IMedecin | null {
+    const selectedMedecin = this.editForm.controls.medecin.value;
+    if (!selectedMedecin) {
+      return null;
+    }
+    return this.medecinsSharedCollection().find(option => option.id === selectedMedecin.id) ?? selectedMedecin;
   }
 }

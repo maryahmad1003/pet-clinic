@@ -54,6 +54,15 @@ class RendezVousRepositoryInternalImpl extends AbstractR2dbcRepository<RendezVou
 
     @Override
     public Flux<RendezVous> findAllByDate(LocalDate date, Pageable pageable) {
+        if (
+            pageable != null &&
+            pageable
+                .getSort()
+                .stream()
+                .anyMatch(order -> order.getProperty().contains("."))
+        ) {
+            return findAllByRelationshipSort(pageable, "e.date = :date", Map.of("date", date));
+        }
         return findAllBy(Criteria.where("date").is(date), pageable);
     }
 

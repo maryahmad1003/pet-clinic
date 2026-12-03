@@ -36,11 +36,29 @@ function dateNotInPast(control: AbstractControl): ValidationErrors | null {
   return value.startOf('day').isBefore(dayjs().startOf('day')) ? { pastDate: true } : null;
 }
 
+function appointmentTimeNotInPast(control: AbstractControl): ValidationErrors | null {
+  const date = control.get('date')?.value;
+  const heure = control.get('heure')?.value;
+  if (!dayjs.isDayjs(date) || typeof heure !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(heure)) {
+    return null;
+  }
+
+  const [hours, minutes] = heure.split(':').map(Number);
+  const appointment = date.hour(hours).minute(minutes).second(0).millisecond(0);
+  return appointment.isBefore(dayjs()) ? { pastAppointment: true } : null;
+}
+
 function medecinAndCliniqueMatch(control: AbstractControl): ValidationErrors | null {
   const medecin = control.get('medecin')?.value;
   const clinique = control.get('clinique')?.value;
-  const medecinCliniqueId = medecin?.clinique?.id;
-  if (!medecin || !clinique || medecinCliniqueId === undefined || medecinCliniqueId === null) {
+  if (!medecin) {
+    return null;
+  }
+  const medecinCliniqueId = medecin.clinique?.id;
+  if (medecinCliniqueId === undefined || medecinCliniqueId === null) {
+    return { clinicMismatch: true };
+  }
+  if (!clinique) {
     return null;
   }
   return medecinCliniqueId === clinique.id ? null : { clinicMismatch: true };
@@ -80,7 +98,7 @@ export class RendezVousFormService {
       medecin: new FormControl(rendezVousRawValue.medecin, { validators: [Validators.required] }),
       clinique: new FormControl(rendezVousRawValue.clinique, { validators: [Validators.required] }),
     });
-    formGroup.addValidators(medecinAndCliniqueMatch);
+    formGroup.addValidators([medecinAndCliniqueMatch, appointmentTimeNotInPast]);
     return formGroup;
   }
 

@@ -25,5 +25,6 @@
     <include file="config/liquibase/changelog/20261127130000_required_medecin_clinique.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261201090000_rendez_vous_medecin_creneau_unique.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261201100000_link_faker_rendez_vous.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261203120000_rendez_vous_relations_required.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>

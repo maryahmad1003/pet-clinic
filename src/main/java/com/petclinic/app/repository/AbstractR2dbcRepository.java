@@ -288,6 +288,10 @@ public abstract class AbstractR2dbcRepository<T, ID> extends SimpleR2dbcReposito
     }
 
     private Flux<T> findAllByRelationshipSort(Pageable pageable) {
+        return findAllByRelationshipSort(pageable, null, Map.of());
+    }
+
+    protected Flux<T> findAllByRelationshipSort(Pageable pageable, String whereClause, Map<String, ?> parameters) {
         Map<String, String> sortColumns = sortColumns();
         String orderBy = pageable
             .getSort()
@@ -300,16 +304,19 @@ public abstract class AbstractR2dbcRepository<T, ID> extends SimpleR2dbcReposito
                 return column + (order.isAscending() ? " ASC" : " DESC");
             })
             .collect(Collectors.joining(", "));
-        String sql = selectWithRelationsSql() + " ORDER BY " + orderBy;
+        String sql = selectWithRelationsSql();
+        if (whereClause != null && !whereClause.isBlank()) {
+            sql += " WHERE " + whereClause;
+        }
+        sql += " ORDER BY " + orderBy;
         if (pageable.isPaged()) {
             sql += " " + dialect.limit().getLimitOffset(pageable.getPageSize(), pageable.getOffset());
         }
-        return populated(
-            db
-                .sql(sql)
-                .map((row, metadata) -> template.getConverter().read(entityType, row, metadata))
-                .all()
-        );
+        var statement = db.sql(sql);
+        for (Map.Entry<String, ?> parameter : parameters.entrySet()) {
+            statement = statement.bind(parameter.getKey(), parameter.getValue());
+        }
+        return populated(statement.map((row, metadata) -> template.getConverter().read(entityType, row, metadata)).all());
     }
 
     private Mono<Void> updateJoinTable(JoinTable<T> joinTable, T entity) {

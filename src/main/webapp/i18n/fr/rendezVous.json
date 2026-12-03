@@ -22,6 +22,7 @@
       "id": "ID",
       "errors": {
         "datePast": "La date doit être aujourd'hui ou dans le futur.",
+        "timePast": "L'heure d'un rendez-vous prévu aujourd'hui doit être ultérieure à l'heure actuelle.",
         "clinicMismatch": "La clinique doit correspondre à celle du médecin sélectionné."
       },
       "date": "Date",

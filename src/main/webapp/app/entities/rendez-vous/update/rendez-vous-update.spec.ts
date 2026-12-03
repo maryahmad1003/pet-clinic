@@ -82,10 +82,10 @@ describe('RendezVous Management Update Component', () => {
       const medecin: IMedecin = { id: 19080 };
       rendezVous.medecin = medecin;
 
-      const medecinCollection: IMedecin[] = [{ id: 19080 }];
+      const medecinCollection: IMedecin[] = [{ id: 19080, clinique: { id: 21629 } }];
       vi.spyOn(medecinService, 'query').mockReturnValue(of(new HttpResponse({ body: medecinCollection })));
       const additionalMedecins = [medecin];
-      const expectedCollection: IMedecin[] = [...additionalMedecins, ...medecinCollection];
+      const expectedCollection: IMedecin[] = medecinCollection;
       vi.spyOn(medecinService, 'addMedecinToCollectionIfMissing').mockReturnValue(expectedCollection);
 
       activatedRoute.data = of({ rendezVous });
@@ -97,6 +97,8 @@ describe('RendezVous Management Update Component', () => {
         ...additionalMedecins.map(i => expect.objectContaining(i) as typeof i),
       );
       expect(comp.medecinsSharedCollection()).toEqual(expectedCollection);
+      expect(comp.editForm.controls.medecin.value).toEqual(medecinCollection[0]);
+      expect(comp.availableCliniqueOptions().map(clinique => clinique.id)).toEqual([21629]);
     });
 
     it('should call Clinique query and add missing value', () => {
@@ -138,6 +140,34 @@ describe('RendezVous Management Update Component', () => {
       expect(comp.cliniquesSharedCollection()).toContainEqual(clinique);
       expect(comp.rendezVous).toEqual(rendezVous);
     });
+  });
+
+  it('limits the clinic choices to the selected doctor clinic', () => {
+    comp.cliniquesSharedCollection.set([
+      { id: 10, nom: 'Clinique Alpha' },
+      { id: 11, nom: 'Clinique Beta' },
+    ]);
+    comp.editForm.controls.medecin.setValue({ id: 2, clinique: { id: 11 } });
+
+    expect(comp.availableCliniqueOptions().map(clinique => clinique.id)).toEqual([11]);
+  });
+
+  it('updates the clinic when the selected doctor changes', () => {
+    const selectedClinic = { id: 11, nom: 'Clinique Beta' };
+    comp.cliniquesSharedCollection.set([selectedClinic]);
+    comp.editForm.controls.medecin.setValue({ id: 2, clinique: selectedClinic });
+
+    comp.onMedecinChange();
+
+    expect(comp.editForm.controls.clinique.value).toEqual(selectedClinic);
+  });
+
+  it('does not offer clinics for a selected doctor without a clinic', () => {
+    comp.cliniquesSharedCollection.set([{ id: 10 }, { id: 11 }]);
+    comp.editForm.controls.medecin.setValue({ id: 2 });
+
+    expect(comp.availableCliniqueOptions()).toEqual([]);
+    expect(comp.editForm.errors?.clinicMismatch).toBe(true);
   });
 
   describe('save', () => {

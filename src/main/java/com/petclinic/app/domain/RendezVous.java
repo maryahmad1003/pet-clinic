@@ -48,12 +48,15 @@ public class RendezVous implements Serializable {
     @org.springframework.data.annotation.Transient
     private Clinique clinique;
 
+    @NotNull
     @Column("animal_id")
     private Long animalId;
 
+    @NotNull
     @Column("medecin_id")
     private Long medecinId;
 
+    @NotNull
     @Column("clinique_id")
     private Long cliniqueId;
 

@@ -155,6 +155,32 @@ describe('RendezVous Management Component', () => {
     expect(routerNavigateSpy).toHaveBeenCalled();
   });
 
+  it('sends the selected date and keeps it when sorting or changing pages', async () => {
+    TestBed.tick();
+    const initialRequest = httpMock.expectOne({ method: 'GET' });
+    initialRequest.flush([]);
+    await vi.runAllTimersAsync();
+
+    comp.dateFilter.set('2026-12-10');
+    comp.load();
+    TestBed.tick();
+    const filteredRequest = httpMock.expectOne(request => request.method === 'GET' && request.params.get('date') === '2026-12-10');
+    filteredRequest.flush([]);
+    await vi.runAllTimersAsync();
+
+    comp.navigateToWithComponentValues({ predicate: 'heure', order: 'desc' });
+    expect(routerNavigateSpy).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ queryParams: expect.objectContaining({ date: '2026-12-10', sort: ['heure,desc'] }) }),
+    );
+
+    comp.navigateToPage(2);
+    expect(routerNavigateSpy).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ queryParams: expect.objectContaining({ date: '2026-12-10', page: 2 }) }),
+    );
+  });
+
   it('should calculate the sort attribute for an id', () => {
     // WHEN
     TestBed.tick();
