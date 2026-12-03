@@ -1,0 +1,16 @@
+<div class="input-group mb-3" role="search">
+  <label class="visually-hidden" for="list-search-input">{{ 'global.search.list.label' | translate }}</label>
+  <input
+    #searchInput
+    id="list-search-input"
+    type="search"
+    class="form-control"
+    [value]="displayedValue()"
+    [placeholder]="'global.search.list.placeholder' | translate"
+    [attr.aria-label]="'global.search.list.label' | translate"
+    (input)="update(searchInput.value)"
+  />
+  <button type="button" class="btn btn-outline-secondary" (click)="clear()" [disabled]="!displayedValue()">
+    {{ 'global.search.list.clear' | translate }}
+  </button>
+</div>

@@ -155,6 +155,17 @@ describe('Clinique Management Component', () => {
     expect(routerNavigateSpy).toHaveBeenCalled();
   });
 
+  it('should preserve the list query when changing page', () => {
+    comp.searchTerm.set('Dakar');
+
+    comp.navigateToPage(2);
+
+    expect(routerNavigateSpy).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ queryParams: expect.objectContaining({ page: 2, q: 'Dakar' }) }),
+    );
+  });
+
   it('should calculate the sort attribute for an id', () => {
     // WHEN
     TestBed.tick();

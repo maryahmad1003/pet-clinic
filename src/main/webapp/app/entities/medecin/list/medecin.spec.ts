@@ -160,6 +160,21 @@ describe('Medecin Management Component', () => {
     expect(routerNavigateSpy).toHaveBeenCalled();
   });
 
+  it('should preserve search and specialty filters when changing page', () => {
+    comp.searchTerm.set('Dupont');
+    comp.specialtyFilter.set('Cardiologie');
+    comp.clinicFilter.set('4');
+
+    comp.navigateToPage(2);
+
+    expect(routerNavigateSpy).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ page: 2, q: 'Dupont', specialite: 'Cardiologie', cliniqueId: '4' }),
+      }),
+    );
+  });
+
   it('should calculate the sort attribute for an id', () => {
     // WHEN
     TestBed.tick();

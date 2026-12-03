@@ -162,22 +162,27 @@ describe('RendezVous Management Component', () => {
     await vi.runAllTimersAsync();
 
     comp.dateFilter.set('2026-12-10');
+    comp.searchTerm.set('vaccination');
     comp.load();
     TestBed.tick();
-    const filteredRequest = httpMock.expectOne(request => request.method === 'GET' && request.params.get('date') === '2026-12-10');
+    const filteredRequest = httpMock.expectOne(
+      request => request.method === 'GET' && request.params.get('date') === '2026-12-10' && request.params.get('q') === 'vaccination',
+    );
     filteredRequest.flush([]);
     await vi.runAllTimersAsync();
 
     comp.navigateToWithComponentValues({ predicate: 'heure', order: 'desc' });
     expect(routerNavigateSpy).toHaveBeenLastCalledWith(
       expect.anything(),
-      expect.objectContaining({ queryParams: expect.objectContaining({ date: '2026-12-10', sort: ['heure,desc'] }) }),
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ date: '2026-12-10', q: 'vaccination', sort: ['heure,desc'] }),
+      }),
     );
 
     comp.navigateToPage(2);
     expect(routerNavigateSpy).toHaveBeenLastCalledWith(
       expect.anything(),
-      expect.objectContaining({ queryParams: expect.objectContaining({ date: '2026-12-10', page: 2 }) }),
+      expect.objectContaining({ queryParams: expect.objectContaining({ date: '2026-12-10', q: 'vaccination', page: 2 }) }),
     );
   });
 

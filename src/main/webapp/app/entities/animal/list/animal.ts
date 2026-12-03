@@ -1,18 +1,19 @@
 import { HttpHeaders } from '@angular/common/http';
 import { Component, effect, inject, signal, untracked } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
 import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
-import { Subject, combineLatest, debounceTime, filter, map, tap } from 'rxjs';
+import { combineLatest, filter, map, tap } from 'rxjs';
 
 import { DEFAULT_SORT_DATA, ITEMS_PER_PAGE, ITEM_DELETED_EVENT, PAGE_HEADER, SORT, TOTAL_COUNT_RESPONSE_HEADER } from 'app/config';
 import { Alert, AlertError } from 'app/shared/alert';
 import { FormatMediumDatePipe } from 'app/shared/date';
 import { TranslateDirective } from 'app/shared/language';
 import { ItemCount } from 'app/shared/pagination';
+import { ListSearch } from 'app/shared/search/list-search';
 import { SortByDirective, SortDirective, SortService, type SortState, sortStateSignal } from 'app/shared/sort';
 import { IAnimal } from '../animal.model';
 import { AnimalDeleteDialog } from '../delete/animal-delete-dialog';
@@ -32,6 +33,7 @@ import { AnimalService } from '../service/animal.service';
     FormatMediumDatePipe,
     NgbPagination,
     ItemCount,
+    ListSearch,
   ],
 })
 export class Animal {
@@ -42,7 +44,7 @@ export class Animal {
   readonly itemsPerPage = signal(ITEMS_PER_PAGE);
   readonly totalItems = signal(0);
   readonly page = signal(1);
-  readonly espece = signal('');
+  readonly searchTerm = signal('');
 
   readonly router = inject(Router);
   protected readonly animalService = inject(AnimalService);
@@ -58,22 +60,7 @@ export class Animal {
   protected readonly sortService = inject(SortService);
   protected modalService = inject(NgbModal);
 
-  private readonly speciesSearch = new Subject<string>();
-
   constructor() {
-    this.speciesSearch
-      .pipe(
-        debounceTime(300),
-        map(espece => espece.trim()),
-        takeUntilDestroyed(),
-      )
-      .subscribe(espece => {
-        const currentEspece = this.activatedRoute.snapshot.queryParamMap.get('espece')?.trim() ?? '';
-        if (espece !== currentEspece) {
-          this.handleNavigation(1, this.sortState(), espece);
-        }
-      });
-
     effect(() => {
       const headers = this.animalService.animalsResource.headers();
       if (headers) {
@@ -119,20 +106,21 @@ export class Animal {
     this.handleNavigation(page, this.sortState());
   }
 
-  searchEspece(espece: string): void {
-    this.espece.set(espece);
-    this.speciesSearch.next(espece);
-  }
-
-  resetEspece(): void {
-    this.searchEspece('');
+  search(query: string): void {
+    const normalizedQuery = query.trim();
+    this.searchTerm.set(normalizedQuery);
+    const currentQuery =
+      this.activatedRoute.snapshot.queryParamMap.get('q')?.trim() ?? this.activatedRoute.snapshot.queryParamMap.get('espece')?.trim() ?? '';
+    if (normalizedQuery !== currentQuery) {
+      this.handleNavigation(1, this.sortState(), normalizedQuery);
+    }
   }
 
   protected fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
     const page = params.get(PAGE_HEADER);
     this.page.set(+(page ?? 1));
     this.sortState.set(this.sortService.parseSortParam(params.get(SORT) ?? data[DEFAULT_SORT_DATA]));
-    this.espece.set(params.get('espece') ?? '');
+    this.searchTerm.set(params.get('q') ?? params.get('espece') ?? '');
   }
 
   protected fillComponentAttributesFromResponseBody(data: IAnimal[]): IAnimal[] {
@@ -150,17 +138,17 @@ export class Animal {
       size: this.itemsPerPage(),
       eagerload: true,
       sort: this.sortService.buildSortParam(this.sortState()),
-      espece: this.espece().trim(),
+      q: this.searchTerm().trim(),
     };
     this.animalService.animalsParams.set(queryObject);
   }
 
-  protected handleNavigation(page: number, sortState: SortState, espece = this.espece()): void {
+  protected handleNavigation(page: number, sortState: SortState, query = this.searchTerm()): void {
     const queryParamsObj = {
       page,
       size: this.itemsPerPage(),
       sort: this.sortService.buildSortParam(sortState),
-      espece: espece.trim() || null,
+      q: query.trim() || null,
     };
 
     this.router.navigate(['./'], {

@@ -116,6 +116,18 @@ public class RendezVousService {
         return rendezVousRepository.findAllByDate(date, pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Flux<RendezVous> search(String query, LocalDate date, Pageable pageable) {
+        return date == null
+            ? rendezVousRepository.findAllBySearch(query, pageable)
+            : rendezVousRepository.findAllByDateAndSearch(date, query, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Mono<Long> countSearch(String query, LocalDate date) {
+        return date == null ? rendezVousRepository.countAllBySearch(query) : rendezVousRepository.countAllByDateAndSearch(date, query);
+    }
+
     /**
      * Get all the rendezVouses with eager load of many-to-many relationships.
      *

@@ -24,22 +24,7 @@
 
   <jhi-alert />
 
-  <div class="input-group mb-3" role="search">
-    <label class="visually-hidden" for="client-name-search" jhiTranslate="petclinicApp.client.home.searchLabel"></label>
-    <input
-      #clientNameSearch
-      id="client-name-search"
-      type="search"
-      class="form-control"
-      [value]="searchTerm()"
-      (input)="search(clientNameSearch.value)"
-      placeholder="{{ 'petclinicApp.client.home.searchLabel' | translate }}"
-      aria-label="{{ 'petclinicApp.client.home.searchLabel' | translate }}"
-    />
-    <button type="button" class="btn btn-outline-secondary" (click)="resetSearch()" [disabled]="!searchTerm()">
-      <span jhiTranslate="petclinicApp.client.home.resetSearch"></span>
-    </button>
-  </div>
+  <jhi-list-search [value]="searchTerm()" (searchChange)="search($event)" />
 
   @if (clients().length === 0) {
     <div class="alert alert-warning" id="no-result">

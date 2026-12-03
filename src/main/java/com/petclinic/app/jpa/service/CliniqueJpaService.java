@@ -58,6 +58,16 @@ public class CliniqueJpaService extends ReactiveJpaService {
         return blocking(() -> nom == null || nom.isBlank() ? repository.count() : repository.countByNomContainingIgnoreCase(nom.trim()));
     }
 
+    public Flux<Clinique> search(String query, Pageable pageable) {
+        return blockingList(() ->
+            query == null || query.isBlank() ? content(repository.findAll(pageable)) : content(repository.search(query.trim(), pageable))
+        );
+    }
+
+    public Mono<Long> countSearch(String query) {
+        return blocking(() -> query == null || query.isBlank() ? repository.count() : repository.countSearch(query.trim()));
+    }
+
     public Mono<Clinique> findOne(Long id) {
         return blocking(() -> repository.findById(id).orElse(null));
     }

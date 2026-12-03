@@ -70,6 +70,14 @@ interface RendezVousRepositoryInternal {
 
     Mono<Long> countAllByDate(LocalDate date);
 
+    Flux<RendezVous> findAllBySearch(String term, Pageable pageable);
+
+    Mono<Long> countAllBySearch(String term);
+
+    Flux<RendezVous> findAllByDateAndSearch(LocalDate date, String term, Pageable pageable);
+
+    Mono<Long> countAllByDateAndSearch(LocalDate date, String term);
+
     Flux<RendezVous> findAll();
 
     Mono<RendezVous> findById(Long id);

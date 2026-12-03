@@ -163,14 +163,25 @@ public class ClientResource {
     public Mono<ResponseEntity<List<Client>>> getAllClients(
         @org.springdoc.core.annotations.ParameterObject Pageable pageable,
         ServerHttpRequest request,
-        @RequestParam(name = "nom", required = false) String nom
+        @RequestParam(name = "nom", required = false) String nom,
+        @RequestParam(name = "q", required = false) String query
     ) {
         LOG.debug("REST request to get a page of Clients");
-        String searchTerm = nom == null ? "" : nom.trim();
-        boolean hasSearchTerm = !searchTerm.isEmpty();
-        Mono<Long> count = hasSearchTerm ? clientService.countByNom(searchTerm) : clientService.countAll();
+        String searchTerm = query == null ? "" : query.trim();
+        String legacyName = nom == null ? "" : nom.trim();
+        boolean hasGlobalQuery = !searchTerm.isEmpty();
+        boolean hasLegacyName = !legacyName.isEmpty();
+        Mono<Long> count = hasGlobalQuery
+            ? clientService.countSearch(searchTerm)
+            : hasLegacyName
+              ? clientService.countByNom(legacyName)
+              : clientService.countAll();
         Mono<List<Client>> clients = (
-            hasSearchTerm ? clientService.searchByNom(searchTerm, pageable) : clientService.findAll(pageable)
+            hasGlobalQuery
+                ? clientService.search(searchTerm, pageable)
+                : hasLegacyName
+                  ? clientService.searchByNom(legacyName, pageable)
+                  : clientService.findAll(pageable)
         ).collectList();
 
         return count.zipWith(clients).map(countWithEntities ->

@@ -25,9 +25,8 @@
   <jhi-alert />
 
   <div class="row g-2 align-items-end mb-3">
-    <div class="col-sm-6 col-md-3">
-      <label class="form-label" for="medecin-name-filter" jhiTranslate="petclinicApp.medecin.home.nameFilter">Nom</label>
-      <input id="medecin-name-filter" type="search" class="form-control" [value]="nameFilter()" (input)="updateNameFilter($event)" />
+    <div class="col-12">
+      <jhi-list-search [value]="searchTerm()" (searchChange)="search($event)" />
     </div>
     <div class="col-sm-6 col-md-3">
       <label class="form-label" for="medecin-specialty-filter" jhiTranslate="petclinicApp.medecin.home.specialtyFilter">Spécialité</label>

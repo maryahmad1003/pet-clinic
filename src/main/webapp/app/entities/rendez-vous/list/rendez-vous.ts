@@ -13,6 +13,7 @@ import { Alert, AlertError } from 'app/shared/alert';
 import { FormatMediumDatePipe } from 'app/shared/date';
 import { TranslateDirective } from 'app/shared/language';
 import { ItemCount } from 'app/shared/pagination';
+import { ListSearch } from 'app/shared/search/list-search';
 import { SortByDirective, SortDirective, SortService, type SortState, sortStateSignal } from 'app/shared/sort';
 import { RendezVousDeleteDialog } from '../delete/rendez-vous-delete-dialog';
 import { IRendezVous } from '../rendez-vous.model';
@@ -32,11 +33,13 @@ import { RendezVousService } from '../service/rendez-vous.service';
     FormatMediumDatePipe,
     NgbPagination,
     ItemCount,
+    ListSearch,
   ],
 })
 export class RendezVous {
   readonly rendezVouses = signal<IRendezVous[]>([]);
   readonly dateFilter = signal('');
+  readonly searchTerm = signal('');
 
   sortState = sortStateSignal({});
 
@@ -111,11 +114,21 @@ export class RendezVous {
     this.handleNavigation(1, sortState);
   }
 
+  search(query: string): void {
+    const normalizedQuery = query.trim();
+    this.searchTerm.set(normalizedQuery);
+    const currentQuery = this.activatedRoute.snapshot.queryParamMap.get('q')?.trim() ?? '';
+    if (normalizedQuery !== currentQuery) {
+      this.handleNavigation(1, this.sortState(), normalizedQuery);
+    }
+  }
+
   protected fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
     const page = params.get(PAGE_HEADER);
     this.page.set(+(page ?? 1));
     const date = params.get('date') ?? '';
     this.dateFilter.set(date);
+    this.searchTerm.set(params.get('q') ?? '');
     const defaultSort = date ? 'heure,asc' : data[DEFAULT_SORT_DATA];
     this.sortState.set(this.sortService.parseSortParam(params.get(SORT) ?? defaultSort));
   }
@@ -139,15 +152,17 @@ export class RendezVous {
     if (this.dateFilter()) {
       queryObject.date = this.dateFilter();
     }
+    queryObject.q = this.searchTerm().trim();
     this.rendezVousService.rendezVousesParams.set(queryObject);
   }
 
-  protected handleNavigation(page: number, sortState: SortState): void {
+  protected handleNavigation(page: number, sortState: SortState, query = this.searchTerm()): void {
     const queryParamsObj = {
       page,
       size: this.itemsPerPage(),
       sort: this.sortService.buildSortParam(sortState),
       ...(this.dateFilter() ? { date: this.dateFilter() } : {}),
+      q: query.trim() || null,
     };
 
     this.router.navigate(['./'], {

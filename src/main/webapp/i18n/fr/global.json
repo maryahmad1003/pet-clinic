@@ -5,6 +5,11 @@
       "label": "Recherche globale",
       "placeholder": "Rechercher un client, un animal, un m\u00e9decin...",
       "clear": "Effacer la recherche",
+      "list": {
+        "label": "Recherche dans la liste",
+        "placeholder": "Rechercher dans cette liste...",
+        "clear": "Effacer la recherche"
+      },
       "loading": "Recherche en cours...",
       "empty": "Aucun r\u00e9sultat trouv\u00e9.",
       "error": "La recherche est momentan\u00e9ment indisponible.",
