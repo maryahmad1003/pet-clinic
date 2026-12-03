@@ -2,6 +2,7 @@ package com.petclinic.app.jpa.service;
 
 import com.petclinic.app.jpa.domain.Clinique;
 import com.petclinic.app.jpa.repository.CliniqueJpaRepository;
+import java.util.List;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -46,6 +47,11 @@ public class CliniqueJpaService extends ReactiveJpaService {
                 ? content(repository.findAll(pageable))
                 : content(repository.findByNomContainingIgnoreCase(nom.trim(), pageable))
         );
+    }
+
+    public Flux<Clinique> searchGlobally(String query) {
+        String normalizedQuery = query == null ? "" : query.trim();
+        return blockingList(() -> List.copyOf(repository.findTop5ByNomContainingIgnoreCase(normalizedQuery)));
     }
 
     public Mono<Long> countByName(String nom) {

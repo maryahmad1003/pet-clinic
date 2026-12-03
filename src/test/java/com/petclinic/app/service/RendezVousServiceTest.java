@@ -10,7 +10,7 @@ import com.petclinic.app.domain.Medecin;
 import com.petclinic.app.domain.RendezVous;
 import com.petclinic.app.repository.MedecinRepository;
 import com.petclinic.app.repository.RendezVousRepository;
-import com.petclinic.app.web.rest.errors.BadRequestAlertException;
+import com.petclinic.app.service.exception.RendezVousBusinessException;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,7 +53,37 @@ class RendezVousServiceTest {
         RendezVous rendezVous = appointment(LocalDate.now().minusDays(1), 10, 4);
 
         StepVerifier.create(rendezVousService.save(rendezVous))
-            .expectErrorSatisfies(error -> assertThat(((BadRequestAlertException) error).getErrorKey()).isEqualTo("datepassee"))
+            .expectErrorSatisfies(error -> assertThat(((RendezVousBusinessException) error).getErrorKey()).isEqualTo("datepassee"))
+            .verify();
+    }
+
+    @Test
+    void saveRejectsAppointmentWithoutDate() {
+        RendezVous rendezVous = appointment(null, 10, 4);
+
+        StepVerifier.create(rendezVousService.save(rendezVous))
+            .expectErrorSatisfies(error -> assertThat(((RendezVousBusinessException) error).getErrorKey()).isEqualTo("dateobligatoire"))
+            .verify();
+    }
+
+    @Test
+    void saveRejectsAppointmentWithoutRequiredRelations() {
+        RendezVous rendezVous = new RendezVous().date(LocalDate.now().plusDays(1)).heure("10:04").motif("Consultation");
+
+        StepVerifier.create(rendezVousService.save(rendezVous))
+            .expectErrorSatisfies(error ->
+                assertThat(((RendezVousBusinessException) error).getErrorKey()).isEqualTo("relationsobligatoires")
+            )
+            .verify();
+    }
+
+    @Test
+    void saveRejectsAppointmentWithUnknownDoctor() {
+        RendezVous rendezVous = appointment(LocalDate.now().plusDays(1), 10, 4);
+        when(medecinRepository.findById(2L)).thenReturn(Mono.empty());
+
+        StepVerifier.create(rendezVousService.save(rendezVous))
+            .expectErrorSatisfies(error -> assertThat(((RendezVousBusinessException) error).getErrorKey()).isEqualTo("medecinintrouvable"))
             .verify();
     }
 
@@ -63,7 +93,7 @@ class RendezVousServiceTest {
         when(medecinRepository.findById(2L)).thenReturn(Mono.just(doctorAtClinic(99L)));
 
         StepVerifier.create(rendezVousService.save(rendezVous))
-            .expectErrorSatisfies(error -> assertThat(((BadRequestAlertException) error).getErrorKey()).isEqualTo("cliniquemedecin"))
+            .expectErrorSatisfies(error -> assertThat(((RendezVousBusinessException) error).getErrorKey()).isEqualTo("cliniquemedecin"))
             .verify();
     }
 
@@ -74,7 +104,7 @@ class RendezVousServiceTest {
         when(rendezVousRepository.countByMedecinAndCreneau(2L, rendezVous.getDate(), rendezVous.getHeure())).thenReturn(Mono.just(1L));
 
         StepVerifier.create(rendezVousService.save(rendezVous))
-            .expectErrorSatisfies(error -> assertThat(((BadRequestAlertException) error).getErrorKey()).isEqualTo("creneauindisponible"))
+            .expectErrorSatisfies(error -> assertThat(((RendezVousBusinessException) error).getErrorKey()).isEqualTo("creneauindisponible"))
             .verify();
     }
 

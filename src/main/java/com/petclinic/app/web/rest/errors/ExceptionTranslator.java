@@ -2,6 +2,7 @@ package com.petclinic.app.web.rest.errors;
 
 import static org.springframework.core.annotation.AnnotatedElementUtils.findMergedAnnotation;
 
+import com.petclinic.app.service.exception.RendezVousBusinessException;
 import jakarta.validation.ConstraintViolationException;
 import java.net.URI;
 import java.util.Collection;
@@ -100,6 +101,15 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler implemen
     }
 
     private ProblemDetailWithCause getProblemDetailWithCause(Throwable ex) {
+        if (ex instanceof RendezVousBusinessException businessException) {
+            return ProblemDetailWithCauseBuilder.instance()
+                .withStatus(HttpStatus.BAD_REQUEST.value())
+                .withType(ErrorConstants.DEFAULT_TYPE)
+                .withTitle(businessException.getMessage())
+                .withProperty(MESSAGE_KEY, "error." + businessException.getErrorKey())
+                .withProperty("params", businessException.getEntityName())
+                .build();
+        }
         if (
             ex instanceof com.petclinic.app.service.UsernameAlreadyUsedException
         ) return (ProblemDetailWithCause) new LoginAlreadyUsedException().getBody();
@@ -226,6 +236,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler implemen
     }
 
     private String getCustomizedTitle(Throwable err) {
+        if (err instanceof RendezVousBusinessException businessException) return businessException.getMessage();
         if (hasCause(err, MethodArgumentNotValidException.class) || hasCause(err, ConstraintViolationException.class)) {
             return "Method argument not valid";
         }
@@ -257,6 +268,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler implemen
     }
 
     private HttpStatus getMappedStatus(Throwable err) {
+        if (hasCause(err, RendezVousBusinessException.class)) return HttpStatus.BAD_REQUEST;
         if (hasCause(err, AccessDeniedException.class)) return HttpStatus.FORBIDDEN;
         if (hasCause(err, ConcurrencyFailureException.class)) return HttpStatus.CONFLICT;
         if (hasCause(err, BadCredentialsException.class)) return HttpStatus.UNAUTHORIZED;
@@ -272,6 +284,15 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler implemen
     }
 
     private HttpHeaders buildHeaders(Throwable err) {
+        if (err instanceof RendezVousBusinessException businessException) {
+            return HeaderUtil.createFailureAlert(
+                applicationName,
+                true,
+                businessException.getEntityName(),
+                businessException.getErrorKey(),
+                businessException.getMessage()
+            );
+        }
         return err instanceof BadRequestAlertException badRequestAlertException
             ? HeaderUtil.createFailureAlert(
                   applicationName,

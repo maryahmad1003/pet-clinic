@@ -96,6 +96,17 @@ public class AnimalService {
     }
 
     /**
+     * Search up to five animals by name or species.
+     *
+     * @param query the partial search term.
+     * @return matching animals, limited by the repository query.
+     */
+    @Transactional(readOnly = true)
+    public Flux<Animal> searchGlobally(String query) {
+        return animalRepository.findTop5ByNomContainingIgnoreCaseOrEspeceContainingIgnoreCase(query, query);
+    }
+
+    /**
      * Count animals matching an exact species, ignoring case.
      *
      * @param espece the species to match.

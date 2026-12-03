@@ -19,6 +19,14 @@ spring:
   # Replace by 'prod, faker' to add the faker context and have sample data loaded in production
   liquibase:
     contexts: test
+  r2dbc:
+    pool:
+      initial-size: 1
+      max-size: 2
+  datasource:
+    hikari:
+      minimum-idle: 1
+      maximum-pool-size: 3
   jackson:
     datatype:
       datetime:

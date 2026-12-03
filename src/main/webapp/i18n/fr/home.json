@@ -2,6 +2,18 @@
   "home": {
     "title": "Bienvenue, Java Hipster !",
     "subtitle": "Ceci est votre page d'accueil",
+    "dashboard": {
+      "animals": {
+        "title": "Nombre total d'animaux",
+        "loading": "Chargement du nombre d'animaux...",
+        "error": "Impossible de charger le nombre d'animaux. Réessayez plus tard."
+      },
+      "appointments": {
+        "title": "Rendez-vous prévus aujourd'hui",
+        "loading": "Chargement du nombre de rendez-vous...",
+        "error": "Impossible de charger le nombre de rendez-vous. Réessayez plus tard."
+      }
+    },
     "logged": {
       "message": "Vous êtes connecté en tant que \"{{username}}\"."
     },

@@ -1,6 +1,26 @@
 {
   "global": {
     "title": "Petclinic",
+    "search": {
+      "label": "Recherche globale",
+      "placeholder": "Rechercher un client, un animal, un m\u00e9decin...",
+      "clear": "Effacer la recherche",
+      "loading": "Recherche en cours...",
+      "empty": "Aucun r\u00e9sultat trouv\u00e9.",
+      "error": "La recherche est momentan\u00e9ment indisponible.",
+      "categories": {
+        "clients": "Clients",
+        "animaux": "Animaux",
+        "medecins": "M\u00e9decins",
+        "cliniques": "Cliniques"
+      },
+      "resultTypes": {
+        "client": "Client",
+        "animal": "Animal",
+        "medecin": "M\u00e9decin",
+        "clinique": "Clinique"
+      }
+    },
     "menu": {
       "home": "Accueil",
       "jhipster-needle-menu-add-element": "JHipster will add additional menu entries here (do not translate!)",

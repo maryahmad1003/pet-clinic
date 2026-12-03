@@ -79,3 +79,44 @@
     </p>
   </div>
 </div>
+
+<div class="row mt-4">
+  <div class="col-12 col-sm-8 col-lg-5">
+    <section class="card animal-count-card" aria-live="polite">
+      <div class="card-body">
+        <h2 class="card-title h5" jhiTranslate="home.dashboard.animals.title">Nombre total d&apos;animaux</h2>
+        @if (animalCountLoading()) {
+          <div class="animal-count-status" role="status">
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            <span jhiTranslate="home.dashboard.animals.loading">Chargement...</span>
+          </div>
+        } @else if (animalCountError()) {
+          <p class="animal-count-status text-danger mb-0" role="alert" jhiTranslate="home.dashboard.animals.error">
+            Impossible de charger le nombre d&apos;animaux.
+          </p>
+        } @else if (totalAnimals() !== null) {
+          <p class="animal-count-value mb-0" data-cy="totalAnimals">{{ totalAnimals() }}</p>
+        }
+      </div>
+    </section>
+  </div>
+  <div class="col-12 col-sm-8 col-lg-5">
+    <section class="card animal-count-card" aria-live="polite">
+      <div class="card-body">
+        <h2 class="card-title h5" jhiTranslate="home.dashboard.appointments.title">Rendez-vous prévus aujourd&apos;hui</h2>
+        @if (appointmentCountLoading()) {
+          <div class="animal-count-status" role="status">
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            <span jhiTranslate="home.dashboard.appointments.loading">Chargement...</span>
+          </div>
+        } @else if (appointmentCountError()) {
+          <p class="animal-count-status text-danger mb-0" role="alert" jhiTranslate="home.dashboard.appointments.error">
+            Impossible de charger le nombre de rendez-vous.
+          </p>
+        } @else if (totalAppointments() !== null) {
+          <p class="animal-count-value mb-0" data-cy="totalAppointments">{{ totalAppointments() }}</p>
+        }
+      </div>
+    </section>
+  </div>
+</div>

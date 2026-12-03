@@ -96,6 +96,17 @@ public class ClientService {
     }
 
     /**
+     * Search up to five clients by name or first name.
+     *
+     * @param query the partial search term.
+     * @return matching clients, limited by the repository query.
+     */
+    @Transactional(readOnly = true)
+    public Flux<Client> searchGlobally(String query) {
+        return clientRepository.findTop5ByNomContainingIgnoreCaseOrPrenomContainingIgnoreCase(query, query);
+    }
+
+    /**
      * Returns the number of clients available.
      * @return the number of entities in the database.
      *

@@ -3,7 +3,7 @@ package com.petclinic.app.service;
 import com.petclinic.app.domain.RendezVous;
 import com.petclinic.app.repository.MedecinRepository;
 import com.petclinic.app.repository.RendezVousRepository;
-import com.petclinic.app.web.rest.errors.BadRequestAlertException;
+import com.petclinic.app.service.exception.RendezVousBusinessException;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -152,12 +152,10 @@ public class RendezVousService {
     private Mono<RendezVous> validateAndSave(RendezVous rendezVous) {
         return Mono.defer(() -> {
             if (rendezVous.getDate() == null) {
-                return Mono.error(new BadRequestAlertException("La date du rendez-vous est obligatoire", "rendezVous", "dateobligatoire"));
+                return Mono.error(new RendezVousBusinessException("La date du rendez-vous est obligatoire", "dateobligatoire"));
             }
             if (rendezVous.getDate().isBefore(LocalDate.now())) {
-                return Mono.error(
-                    new BadRequestAlertException("Un rendez-vous ne peut pas être planifié dans le passé", "rendezVous", "datepassee")
-                );
+                return Mono.error(new RendezVousBusinessException("Un rendez-vous ne peut pas être planifié dans le passé", "datepassee"));
             }
 
             Long animalId = rendezVous.getAnimalId();
@@ -165,9 +163,8 @@ public class RendezVousService {
             Long cliniqueId = rendezVous.getCliniqueId();
             if (animalId == null || medecinId == null || cliniqueId == null) {
                 return Mono.error(
-                    new BadRequestAlertException(
+                    new RendezVousBusinessException(
                         "Un rendez-vous doit être lié à un animal, un médecin et une clinique",
-                        "rendezVous",
                         "relationsobligatoires"
                     )
                 );
@@ -175,17 +172,11 @@ public class RendezVousService {
 
             return medecinRepository
                 .findById(medecinId)
-                .switchIfEmpty(
-                    Mono.error(new BadRequestAlertException("Le médecin sélectionné n'existe pas", "rendezVous", "medecinintrouvable"))
-                )
+                .switchIfEmpty(Mono.error(new RendezVousBusinessException("Le médecin sélectionné n'existe pas", "medecinintrouvable")))
                 .flatMap(medecin -> {
                     if (!Objects.equals(medecin.getCliniqueId(), cliniqueId)) {
                         return Mono.error(
-                            new BadRequestAlertException(
-                                "La clinique doit être celle du médecin sélectionné",
-                                "rendezVous",
-                                "cliniquemedecin"
-                            )
+                            new RendezVousBusinessException("La clinique doit être celle du médecin sélectionné", "cliniquemedecin")
                         );
                     }
 
@@ -202,18 +193,14 @@ public class RendezVousService {
                     return conflicts.defaultIfEmpty(0L).flatMap(count -> {
                         if (count > 0) {
                             return Mono.error(
-                                new BadRequestAlertException(
-                                    "Ce médecin a déjà un rendez-vous sur ce créneau",
-                                    "rendezVous",
-                                    "creneauindisponible"
-                                )
+                                new RendezVousBusinessException("Ce médecin a déjà un rendez-vous sur ce créneau", "creneauindisponible")
                             );
                         }
                         return rendezVousRepository.save(rendezVous);
                     });
                 })
                 .onErrorMap(DuplicateKeyException.class, error ->
-                    new BadRequestAlertException("Ce médecin a déjà un rendez-vous sur ce créneau", "rendezVous", "creneauindisponible")
+                    new RendezVousBusinessException("Ce médecin a déjà un rendez-vous sur ce créneau", "creneauindisponible")
                 );
         });
     }

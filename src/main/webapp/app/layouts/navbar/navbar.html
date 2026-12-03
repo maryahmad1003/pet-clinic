@@ -17,6 +17,93 @@
     </a>
     <div class="navbar-collapse collapse" id="navbarResponsive" [ngbCollapse]="isNavbarCollapsed()">
       <ul class="navbar-nav ms-auto">
+        <li class="nav-item global-search" (click)="$event.stopPropagation()">
+          <div class="global-search__input-wrap">
+            <fa-icon icon="search" aria-hidden="true" />
+            <input
+              #globalSearchInput
+              class="form-control form-control-sm global-search__input"
+              type="search"
+              autocomplete="off"
+              [value]="searchQuery()"
+              [attr.aria-label]="'global.search.label' | translate"
+              aria-haspopup="listbox"
+              [attr.aria-expanded]="searchOpen()"
+              [attr.aria-controls]="searchOpen() && searchQuery().trim().length >= 2 ? 'global-search-results' : null"
+              aria-autocomplete="list"
+              role="combobox"
+              [attr.aria-activedescendant]="
+                searchOpen() && activeSearchResultIndex() >= 0 ? 'global-search-result-' + activeSearchResultIndex() : null
+              "
+              [placeholder]="'global.search.placeholder' | translate"
+              (input)="onSearchInput(globalSearchInput.value)"
+              (keydown)="onSearchKeydown($event)"
+            />
+            @if (searchQuery()) {
+              <button
+                class="btn btn-sm global-search__clear"
+                type="button"
+                [attr.aria-label]="'global.search.clear' | translate"
+                (click)="resetSearch()"
+              >
+                <fa-icon icon="times" />
+              </button>
+            }
+          </div>
+          @if (searchOpen() && searchQuery().trim().length >= 2) {
+            <div
+              class="global-search__results"
+              id="global-search-results"
+              role="listbox"
+              [attr.aria-label]="'global.search.label' | translate"
+            >
+              @if (searchLoading()) {
+                <div class="global-search__status" role="status">
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                  <span jhiTranslate="global.search.loading">Recherche en cours…</span>
+                </div>
+              } @else if (searchError()) {
+                <div class="global-search__status text-danger" role="alert" jhiTranslate="global.search.error">
+                  La recherche est momentanément indisponible.
+                </div>
+              } @else if (searchResults()) {
+                @if (searchGroups().length === 0) {
+                  <div class="global-search__status" role="status" jhiTranslate="global.search.empty">Aucun résultat trouvé.</div>
+                } @else {
+                  @for (group of searchGroups(); track group.key) {
+                    <section
+                      class="global-search__group"
+                      role="group"
+                      [attr.aria-label]="'global.search.categories.' + group.key | translate"
+                    >
+                      <h2 class="global-search__heading" [jhiTranslate]="'global.search.categories.' + group.key"></h2>
+                      @for (result of group.results; track result.type + '-' + result.id) {
+                        <div
+                          class="global-search__result"
+                          role="option"
+                          [id]="'global-search-result-' + searchResultIndex(result)"
+                          [attr.aria-selected]="activeSearchResultIndex() === searchResultIndex(result)"
+                          [class.active]="activeSearchResultIndex() === searchResultIndex(result)"
+                          (mouseenter)="activeSearchResultIndex.set(searchResultIndex(result))"
+                          (click)="selectSearchResult(result)"
+                        >
+                          <span
+                            class="global-search__badge"
+                            [jhiTranslate]="'global.search.resultTypes.' + result.type.toLowerCase()"
+                          ></span>
+                          <span class="global-search__text">
+                            <span class="global-search__label">{{ result.label }}</span>
+                            <small class="global-search__subtitle">{{ result.subtitle }}</small>
+                          </span>
+                        </div>
+                      }
+                    </section>
+                  }
+                }
+              }
+            </div>
+          }
+        </li>
         <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
           <a class="nav-link" routerLink="/" (click)="collapseNavbar()">
             <span>

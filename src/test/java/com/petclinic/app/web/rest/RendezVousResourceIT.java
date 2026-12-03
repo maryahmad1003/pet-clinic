@@ -197,7 +197,10 @@ class RendezVousResourceIT {
             .bodyValue(om.writeValueAsBytes(rendezVous))
             .exchange()
             .expectStatus()
-            .isBadRequest();
+            .isBadRequest()
+            .expectBody()
+            .jsonPath("$.message")
+            .isEqualTo("error.datepassee");
 
         assertSameRepositoryCount(databaseSizeBeforeCreate);
     }
@@ -215,7 +218,10 @@ class RendezVousResourceIT {
             .bodyValue(om.writeValueAsBytes(duplicate))
             .exchange()
             .expectStatus()
-            .isBadRequest();
+            .isBadRequest()
+            .expectBody()
+            .jsonPath("$.message")
+            .isEqualTo("error.creneauindisponible");
 
         assertSameRepositoryCount(databaseSizeBeforeCreate);
     }
