@@ -31,6 +31,7 @@
               name="date"
               ngbDatepicker
               #dateDp="ngbDatepicker"
+              [minDate]="minDate"
               formControlName="date"
             />
             <button type="button" class="btn btn-secondary" (click)="dateDp.toggle()"><fa-icon icon="calendar-alt" /></button>
@@ -39,6 +40,11 @@
             <div>
               @if (dateRef.errors?.required) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+              }
+              @if (dateRef.errors?.pastDate) {
+                <small class="form-text text-danger" jhiTranslate="petclinicApp.rendezVous.errors.datePast">
+                  La date doit être aujourd'hui ou dans le futur.
+                </small>
               }
             </div>
           }
@@ -81,6 +87,7 @@
         </div>
 
         <div class="mb-3">
+          @let animalRef = editForm.get('animal')!;
           <label class="form-label" for="field_animal" jhiTranslate="petclinicApp.rendezVous.animal">Animal</label>
           <select
             class="form-select"
@@ -95,9 +102,13 @@
               <option [ngValue]="animalOption">{{ animalOption.nom }}</option>
             }
           </select>
+          @if (animalRef.invalid && (animalRef.dirty || animalRef.touched) && animalRef.errors?.required) {
+            <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+          }
         </div>
 
         <div class="mb-3">
+          @let medecinRef = editForm.get('medecin')!;
           <label class="form-label" for="field_medecin" jhiTranslate="petclinicApp.rendezVous.medecin">Medecin</label>
           <select
             class="form-select"
@@ -112,9 +123,13 @@
               <option [ngValue]="medecinOption">{{ medecinOption.nom }}</option>
             }
           </select>
+          @if (medecinRef.invalid && (medecinRef.dirty || medecinRef.touched) && medecinRef.errors?.required) {
+            <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+          }
         </div>
 
         <div class="mb-3">
+          @let cliniqueRef = editForm.get('clinique')!;
           <label class="form-label" for="field_clinique" jhiTranslate="petclinicApp.rendezVous.clinique">Clinique</label>
           <select
             class="form-select"
@@ -129,6 +144,14 @@
               <option [ngValue]="cliniqueOption">{{ cliniqueOption.nom }}</option>
             }
           </select>
+          @if (cliniqueRef.invalid && (cliniqueRef.dirty || cliniqueRef.touched) && cliniqueRef.errors?.required) {
+            <small class="form-text text-danger" jhiTranslate="entity.validation.required">Ce champ est obligatoire.</small>
+          }
+          @if (editForm.errors?.clinicMismatch) {
+            <small class="form-text text-danger" jhiTranslate="petclinicApp.rendezVous.errors.clinicMismatch">
+              La clinique doit correspondre à celle du médecin sélectionné.
+            </small>
+          }
         </div>
       </div>
 

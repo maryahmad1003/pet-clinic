@@ -1,31 +1,31 @@
-id;date;heure;motif
-1;2026-11-26;"22:24";au prix de peu tôt
-2;2026-11-26;"22:39";personnel
-3;2026-11-25;"20:39";insuffisamment lentement d’autant que
-4;2026-11-25;"20:58";équilibrer lorsque hé
-5;2026-11-26;"22:39";antagoniste au moyen de prestataire de services
-6;2026-11-26;"22:44";conseil d’administration
-7;2026-11-25;"13:49";antagoniste mélancolique
-8;2026-11-25;"21:31";en plus de
-9;2026-11-26;"02:28";alors que coupable
-10;2026-11-26;"19:55";novice
-11;2026-11-25;"01:40";exprès lâche cependant
-12;2026-11-26;"10:47";supprimer
-13;2026-11-26;"20:43";personnel professionnel
-14;2026-11-26;"07:45";ouf
-15;2026-11-25;"22:18";hormis sur
-16;2026-11-25;"05:54";étant donné que entre reconnaître
-17;2026-11-26;"22:55";main-d’œuvre
-18;2026-11-25;"21:30";simple énorme précisément
-19;2026-11-25;"04:47";au cas où
-20;2026-11-25;"18:45";exiger spécialiste
-21;2026-11-25;"05:29";hypocrite si bien que
-22;2026-11-25;"02:14";comme croâ raide
-23;2026-11-25;"07:28";diablement dessus guide
-24;2026-11-25;"21:14";immense d’autant que
-25;2026-11-26;"23:49";totalement smack
-26;2026-11-26;"22:51";responsable brusque enfin
-27;2026-11-26;"23:41";dans pour
-28;2026-11-26;"23:40";en dedans de
-29;2026-11-26;"20:43";ha ha vétuste bang
-30;2026-11-25;"13:30";guide
+id;date;heure;motif;animal_id;medecin_id;clinique_id
+1;2026-11-26;"22:24";au prix de peu tôt;1;1;1
+2;2026-11-26;"22:39";personnel;2;2;1
+3;2026-11-25;"20:39";insuffisamment lentement d’autant que;3;3;1
+4;2026-11-25;"20:58";équilibrer lorsque hé;4;4;1
+5;2026-11-26;"22:39";antagoniste au moyen de prestataire de services;5;5;1
+6;2026-11-26;"22:44";conseil d’administration;6;6;1
+7;2026-11-25;"13:49";antagoniste mélancolique;7;7;1
+8;2026-11-25;"21:31";en plus de;8;8;1
+9;2026-11-26;"02:28";alors que coupable;9;9;1
+10;2026-11-26;"19:55";novice;10;10;1
+11;2026-11-25;"01:40";exprès lâche cependant;11;11;1
+12;2026-11-26;"10:47";supprimer;12;12;1
+13;2026-11-26;"20:43";personnel professionnel;13;13;1
+14;2026-11-26;"07:45";ouf;14;14;1
+15;2026-11-25;"22:18";hormis sur;15;15;1
+16;2026-11-25;"05:54";étant donné que entre reconnaître;16;16;1
+17;2026-11-26;"22:55";main-d’œuvre;17;17;1
+18;2026-11-25;"21:30";simple énorme précisément;18;18;1
+19;2026-11-25;"04:47";au cas où;19;19;1
+20;2026-11-25;"18:45";exiger spécialiste;20;20;1
+21;2026-11-25;"05:29";hypocrite si bien que;21;21;1
+22;2026-11-25;"02:14";comme croâ raide;22;22;1
+23;2026-11-25;"07:28";diablement dessus guide;23;23;1
+24;2026-11-25;"21:14";immense d’autant que;24;24;1
+25;2026-11-26;"23:49";totalement smack;25;25;1
+26;2026-11-26;"22:51";responsable brusque enfin;26;26;1
+27;2026-11-26;"23:41";dans pour;27;27;1
+28;2026-11-26;"23:40";en dedans de;28;28;1
+29;2026-11-26;"20:43";ha ha vétuste bang;29;29;1
+30;2026-11-25;"13:30";guide;30;30;1

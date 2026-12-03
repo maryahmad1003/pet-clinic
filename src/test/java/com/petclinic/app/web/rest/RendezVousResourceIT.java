@@ -8,7 +8,13 @@ import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.*;
 
 import com.petclinic.app.IntegrationTest;
+import com.petclinic.app.domain.Animal;
+import com.petclinic.app.domain.Clinique;
+import com.petclinic.app.domain.Medecin;
 import com.petclinic.app.domain.RendezVous;
+import com.petclinic.app.repository.AnimalRepository;
+import com.petclinic.app.repository.CliniqueRepository;
+import com.petclinic.app.repository.MedecinRepository;
 import com.petclinic.app.repository.RendezVousRepository;
 import com.petclinic.app.service.RendezVousService;
 import java.time.LocalDate;
@@ -38,8 +44,8 @@ import tools.jackson.databind.ObjectMapper;
 @WithMockUser
 class RendezVousResourceIT {
 
-    private static final LocalDate DEFAULT_DATE = LocalDate.ofEpochDay(0L);
-    private static final LocalDate UPDATED_DATE = LocalDate.parse("2026-11-26");
+    private static final LocalDate DEFAULT_DATE = LocalDate.now().plusDays(1);
+    private static final LocalDate UPDATED_DATE = LocalDate.now().plusDays(2);
 
     private static final String DEFAULT_HEURE = "10:04";
     private static final String UPDATED_HEURE = "13:43";
@@ -59,6 +65,15 @@ class RendezVousResourceIT {
     @Autowired
     private RendezVousRepository rendezVousRepository;
 
+    @Autowired
+    private AnimalRepository animalRepository;
+
+    @Autowired
+    private MedecinRepository medecinRepository;
+
+    @Autowired
+    private CliniqueRepository cliniqueRepository;
+
     @Mock
     private RendezVousRepository rendezVousRepositoryMock;
 
@@ -74,6 +89,12 @@ class RendezVousResourceIT {
     private RendezVous rendezVous;
 
     private RendezVous insertedRendezVous;
+
+    private Animal testAnimal;
+
+    private Medecin testMedecin;
+
+    private Clinique testClinique;
 
     /**
      * Create an entity for this test.
@@ -105,7 +126,19 @@ class RendezVousResourceIT {
 
     @BeforeEach
     void initTest() {
-        rendezVous = createEntity();
+        testClinique = cliniqueRepository.save(new Clinique().nom("Clinique de test").adresse("1 rue des tests")).block();
+        testMedecin = medecinRepository
+            .save(
+                new Medecin()
+                    .nom("Martin")
+                    .prenom("Aline")
+                    .specialite("Généraliste")
+                    .email("rendez-vous-test@example.test")
+                    .clinique(testClinique)
+            )
+            .block();
+        testAnimal = animalRepository.save(new Animal().nom("Milo").espece("Chat")).block();
+        rendezVous = createEntity().animal(testAnimal).medecin(testMedecin).clinique(testClinique);
     }
 
     @AfterEach
@@ -115,6 +148,18 @@ class RendezVousResourceIT {
             insertedRendezVous = null;
         }
         deleteEntities(template);
+        if (testAnimal != null) {
+            animalRepository.deleteById(testAnimal.getId()).block();
+            testAnimal = null;
+        }
+        if (testMedecin != null) {
+            medecinRepository.deleteById(testMedecin.getId()).block();
+            testMedecin = null;
+        }
+        if (testClinique != null) {
+            cliniqueRepository.deleteById(testClinique.getId()).block();
+            testClinique = null;
+        }
     }
 
     @Test
@@ -138,6 +183,41 @@ class RendezVousResourceIT {
         assertRendezVousUpdatableFieldsEquals(returnedRendezVous, getPersistedRendezVous(returnedRendezVous));
 
         insertedRendezVous = returnedRendezVous;
+    }
+
+    @Test
+    void createRendezVousInThePastIsRejected() throws Exception {
+        long databaseSizeBeforeCreate = getRepositoryCount();
+        rendezVous.setDate(LocalDate.now().minusDays(1));
+
+        webTestClient
+            .post()
+            .uri(ENTITY_API_URL)
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue(om.writeValueAsBytes(rendezVous))
+            .exchange()
+            .expectStatus()
+            .isBadRequest();
+
+        assertSameRepositoryCount(databaseSizeBeforeCreate);
+    }
+
+    @Test
+    void createRendezVousForAlreadyBookedDoctorAndSlotIsRejected() throws Exception {
+        insertedRendezVous = rendezVousRepository.save(rendezVous).block();
+        long databaseSizeBeforeCreate = getRepositoryCount();
+        RendezVous duplicate = createEntity().animal(testAnimal).medecin(testMedecin).clinique(testClinique);
+
+        webTestClient
+            .post()
+            .uri(ENTITY_API_URL)
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue(om.writeValueAsBytes(duplicate))
+            .exchange()
+            .expectStatus()
+            .isBadRequest();
+
+        assertSameRepositoryCount(databaseSizeBeforeCreate);
     }
 
     @Test
@@ -245,6 +325,24 @@ class RendezVousResourceIT {
             .value(hasItem(DEFAULT_HEURE))
             .jsonPath("$.[*].motif")
             .value(hasItem(DEFAULT_MOTIF));
+    }
+
+    @Test
+    void getRendezVousesForOneDay() {
+        insertedRendezVous = rendezVousRepository.save(rendezVous).block();
+
+        webTestClient
+            .get()
+            .uri(ENTITY_API_URL + "?date=" + DEFAULT_DATE)
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectBody()
+            .jsonPath("$.[*].id")
+            .value(hasItem(insertedRendezVous.getId().intValue()))
+            .jsonPath("$.[*].date")
+            .value(hasItem(DEFAULT_DATE.toString()));
     }
 
     @SuppressWarnings({ "unchecked" })

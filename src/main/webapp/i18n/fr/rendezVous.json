@@ -4,6 +4,8 @@
       "home": {
         "title": "RendezVouses",
         "refreshListLabel": "Actualiser la liste",
+        "dayFilter": "Afficher les rendez-vous du jour",
+        "clearDayFilter": "Afficher tous les rendez-vous",
         "createLabel": "Créer un nouveau Rendez Vous",
         "createOrEditLabel": "Créer ou éditer un Rendez Vous",
         "notFound": "Aucun Rendez Vous trouvé"
@@ -18,6 +20,10 @@
         "title": "Rendez Vous"
       },
       "id": "ID",
+      "errors": {
+        "datePast": "La date doit être aujourd'hui ou dans le futur.",
+        "clinicMismatch": "La clinique doit correspondre à celle du médecin sélectionné."
+      },
       "date": "Date",
       "heure": "Heure",
       "motif": "Motif",

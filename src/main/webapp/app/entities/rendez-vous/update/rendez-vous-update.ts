@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
+import dayjs from 'dayjs/esm';
 import { Observable, finalize, map } from 'rxjs';
 
 import { IAnimal } from 'app/entities/animal/animal.model';
@@ -27,6 +28,7 @@ import { RendezVousFormGroup, RendezVousFormService } from './rendez-vous-form.s
 })
 export class RendezVousUpdate implements OnInit {
   readonly isSaving = signal(false);
+  readonly minDate = { year: dayjs().year(), month: dayjs().month() + 1, day: dayjs().date() };
   rendezVous: IRendezVous | null = null;
 
   animalsSharedCollection = signal<IAnimal[]>([]);

@@ -1,5 +1,37 @@
 # petclinic
 
+## PetClinic — documentation du projet
+
+Cette application gère les cliniques vétérinaires, les médecins, les clients, les animaux et leurs rendez-vous. Le modèle partagé se trouve dans [petclinic.jdl](petclinic.jdl). Le code de l'application suit les couches générées par JHipster et ajoute progressivement les règles métier du projet.
+
+La phase 3 couvre la planification des rendez-vous : date et heure, motif, animal, médecin et clinique, contrôles métier, filtre par jour et tests. Le guide détaillé explique le parcours d'une requête et comment modifier ou vérifier cette fonctionnalité : [Documentation de la phase Rendez-vous](docs/phase-3-rendez-vous.md).
+
+### Lancer l'application en développement
+
+Prérequis : Node.js **24.21 ou plus récent**, Java/Maven et Docker si tu veux démarrer la base MySQL avec le dépôt.
+
+```bash
+./npmw install
+npm run docker:db:up
+npm run backend:start
+```
+
+Dans un deuxième terminal, démarre l'interface Angular :
+
+```bash
+npm start
+```
+
+L'interface est disponible sur [http://localhost:4200](http://localhost:4200) et l'API Spring Boot sur [http://localhost:8080](http://localhost:8080). Les paramètres de connexion à la base sont définis dans les fichiers `src/main/resources/config/application-*.yml`.
+
+Pour arrêter MySQL :
+
+```bash
+npm run docker:db:down
+```
+
+Les autres commandes JHipster et les consignes de test du dépôt restent décrites ci-dessous.
+
 This application was generated using JHipster 9.4.0, you can find documentation and help at [https://www.jhipster.tech/documentation-archive/v9.4.0](https://www.jhipster.tech/documentation-archive/v9.4.0).
 
 ## Project Structure

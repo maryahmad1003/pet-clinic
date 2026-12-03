@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="20261201100000-1" author="petclinic" context="faker">
+        <sql><![CDATA[
+            UPDATE rendez_vous
+            SET animal_id = id,
+                medecin_id = id,
+                clinique_id = (SELECT medecin.clinique_id FROM medecin WHERE medecin.id = rendez_vous.id)
+            WHERE id BETWEEN 1 AND 30
+              AND animal_id IS NULL
+              AND medecin_id IS NULL
+              AND clinique_id IS NULL
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

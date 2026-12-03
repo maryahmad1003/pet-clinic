@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import org.slf4j.Logger;
@@ -164,22 +165,29 @@ public class RendezVousResource {
     public Mono<ResponseEntity<List<RendezVous>>> getAllRendezVouses(
         @org.springdoc.core.annotations.ParameterObject Pageable pageable,
         ServerHttpRequest request,
+        @RequestParam(name = "date", required = false) LocalDate date,
         @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
     ) {
-        LOG.debug("REST request to get a page of RendezVouses");
-        return rendezVousService
-            .countAll()
-            .zipWith(rendezVousService.findAll(pageable).collectList())
-            .map(countWithEntities ->
-                ResponseEntity.ok()
-                    .headers(
-                        PaginationUtil.generatePaginationHttpHeaders(
-                            ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()),
-                            new PageImpl<>(countWithEntities.getT2(), pageable, countWithEntities.getT1())
-                        )
+        LOG.debug("REST request to get a page of RendezVouses for date {}", date);
+        Mono<Long> count = date == null ? rendezVousService.countAll() : rendezVousService.countAllByDate(date);
+        Mono<List<RendezVous>> entities =
+            date == null
+                ? (eagerload
+                      ? rendezVousService.findAllWithEagerRelationships(pageable)
+                      : rendezVousService.findAll(pageable)
+                  ).collectList()
+                : rendezVousService.findAllByDate(date, pageable).collectList();
+
+        return count.zipWith(entities).map(countWithEntities ->
+            ResponseEntity.ok()
+                .headers(
+                    PaginationUtil.generatePaginationHttpHeaders(
+                        ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()),
+                        new PageImpl<>(countWithEntities.getT2(), pageable, countWithEntities.getT1())
                     )
-                    .body(countWithEntities.getT2())
-            );
+                )
+                .body(countWithEntities.getT2())
+        );
     }
 
     /**
