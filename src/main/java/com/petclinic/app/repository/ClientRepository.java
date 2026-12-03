@@ -15,6 +15,8 @@ import reactor.core.publisher.Mono;
 public interface ClientRepository extends R2dbcRepository<Client, Long> {
     Flux<Client> findAllBy(Pageable pageable);
 
+    Flux<Client> findTop5ByNomContainingIgnoreCaseOrPrenomContainingIgnoreCase(String nom, String prenom);
+
     Flux<Client> findByNomContainingIgnoreCase(String nom, Pageable pageable);
 
     Mono<Long> countByNomContainingIgnoreCase(String nom);

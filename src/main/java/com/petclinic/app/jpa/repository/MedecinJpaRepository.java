@@ -1,6 +1,7 @@
 package com.petclinic.app.jpa.repository;
 
 import com.petclinic.app.jpa.domain.Medecin;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -8,6 +9,12 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface MedecinJpaRepository extends JpaRepository<Medecin, Long> {
+    List<Medecin> findTop5ByNomContainingIgnoreCaseOrPrenomContainingIgnoreCaseOrSpecialiteContainingIgnoreCase(
+        String nom,
+        String prenom,
+        String specialite
+    );
+
     @Query(
         value = """
         select m from Medecin m

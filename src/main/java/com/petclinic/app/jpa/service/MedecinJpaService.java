@@ -55,6 +55,17 @@ public class MedecinJpaService extends ReactiveJpaService {
         return blockingList(() -> repository.search(normalize(nom), cliniqueId, normalize(specialite), pageable).getContent());
     }
 
+    public Flux<Medecin> searchGlobally(String query) {
+        String normalizedQuery = normalize(query);
+        return blockingList(() ->
+            repository.findTop5ByNomContainingIgnoreCaseOrPrenomContainingIgnoreCaseOrSpecialiteContainingIgnoreCase(
+                normalizedQuery,
+                normalizedQuery,
+                normalizedQuery
+            )
+        );
+    }
+
     public Mono<Long> countSearchResults(String nom, Long cliniqueId, String specialite) {
         return blocking(() -> repository.countSearch(normalize(nom), cliniqueId, normalize(specialite)));
     }
