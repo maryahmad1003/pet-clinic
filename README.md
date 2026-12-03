@@ -6,6 +6,52 @@ Cette application gère les cliniques vétérinaires, les médecins, les clients
 
 La phase 3 couvre la planification des rendez-vous : date et heure, motif, animal, médecin et clinique, contrôles métier, filtre par jour et tests. Le guide détaillé explique le parcours d'une requête et comment modifier ou vérifier cette fonctionnalité : [Documentation de la phase Rendez-vous](docs/phase-3-rendez-vous.md).
 
+## Fonctionnalités du projet
+
+PetClinic est une application web de gestion de cliniques vétérinaires.
+
+### Gestion des données
+
+L'application permet de gérer :
+
+- **Cliniques** : création, consultation, modification et suppression des cliniques.
+- **Médecins** : gestion des médecins, de leurs spécialités et de leur clinique.
+- **Clients** : gestion des informations des propriétaires et recherche par nom.
+- **Animaux** : gestion des animaux, de leurs espèces et de leurs propriétaires.
+- **Rendez-vous** : planification et consultation des rendez-vous associés à un animal, un médecin et une clinique.
+
+### Recherche globale
+
+Une barre de recherche accessible depuis la navigation permet de rechercher rapidement des clients, des animaux, des médecins et des cliniques.
+
+Les résultats sont regroupés par catégorie et permettent d'accéder directement aux éléments correspondants.
+
+### Tableau de bord
+
+Le tableau de bord présente notamment :
+
+- Le nombre total d'animaux enregistrés.
+- Le nombre de rendez-vous prévus pour la journée.
+
+### Règles métier des rendez-vous
+
+La gestion des rendez-vous intègre plusieurs contrôles :
+
+- La date du rendez-vous est obligatoire et ne peut pas être dans le passé.
+- Les relations avec l'animal, le médecin et la clinique sont obligatoires.
+- Le médecin doit appartenir à la clinique sélectionnée.
+- Un médecin ne peut pas avoir deux rendez-vous sur le même créneau.
+
+### Technologies utilisées
+
+- **Backend** : Java 21, Spring Boot 4.1.1.
+- **Frontend** : Angular et TypeScript.
+- **Base de données** : MySQL.
+- **Accès aux données** : Spring Data JPA et R2DBC.
+- **Génération de l'application** : JHipster 9.4.0.
+- **Tests** : JUnit, tests d'intégration et tests Angular.
+- **Environnement** : Maven et Docker.
+
 ### Lancer l'application en développement
 
 Prérequis : Node.js **24.21 ou plus récent**, Java/Maven et Docker si tu veux démarrer la base MySQL avec le dépôt.
