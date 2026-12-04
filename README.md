@@ -8,6 +8,8 @@ La phase 3 couvre la planification des rendez-vous : date et heure, motif, anima
 
 Les phases suivantes sont documentées dans [Recherche et tableau de bord](docs/phase-4-recherche-dashboard.md) et [Consolidation finale](docs/phase-5-consolidation.md). Le dépôt comprend aussi un [journal d'apprentissage hebdomadaire](docs/journal-apprentissage/README.md) et l'[historique des demandes de fusion](docs/pull-requests/README.md).
 
+Le guide [Tester le backend avec Swagger](docs/tester-backend-swagger.md) explique le démarrage, l'authentification JWT et les parcours de test des API.
+
 ## Fonctionnalités du projet
 
 PetClinic est une application web de gestion de cliniques vétérinaires.
