@@ -5,8 +5,12 @@ import static org.mockito.Mockito.when;
 
 import com.petclinic.app.IntegrationTest;
 import com.petclinic.app.domain.Animal;
+import com.petclinic.app.domain.Clinique;
+import com.petclinic.app.domain.Medecin;
 import com.petclinic.app.domain.RendezVous;
 import com.petclinic.app.repository.AnimalRepository;
+import com.petclinic.app.repository.CliniqueRepository;
+import com.petclinic.app.repository.MedecinRepository;
 import com.petclinic.app.repository.RendezVousRepository;
 import com.petclinic.app.service.AnimalService;
 import com.petclinic.app.service.RendezVousService;
@@ -41,17 +45,35 @@ class DashboardResourceIT {
     private RendezVousRepository rendezVousRepository;
 
     @Autowired
+    private CliniqueRepository cliniqueRepository;
+
+    @Autowired
+    private MedecinRepository medecinRepository;
+
+    @Autowired
     private WebTestClient webTestClient;
 
     private final List<Animal> insertedAnimals = new ArrayList<>();
     private final List<RendezVous> insertedAppointments = new ArrayList<>();
+    private Clinique appointmentClinic;
+    private Medecin appointmentDoctor;
+    private Animal appointmentAnimal;
 
     @AfterEach
     void cleanup() {
-        Flux.fromIterable(insertedAnimals).concatMap(animalRepository::delete).then().block();
-        insertedAnimals.clear();
         Flux.fromIterable(insertedAppointments).concatMap(rendezVousRepository::delete).then().block();
         insertedAppointments.clear();
+        Flux.fromIterable(insertedAnimals).concatMap(animalRepository::delete).then().block();
+        insertedAnimals.clear();
+        if (appointmentDoctor != null) {
+            medecinRepository.delete(appointmentDoctor).block();
+            appointmentDoctor = null;
+        }
+        if (appointmentClinic != null) {
+            cliniqueRepository.delete(appointmentClinic).block();
+            appointmentClinic = null;
+        }
+        appointmentAnimal = null;
     }
 
     @Test
@@ -96,6 +118,20 @@ class DashboardResourceIT {
     @Test
     void returnsTheNumberOfAppointmentsScheduledToday() {
         long initialCount = getTodayAppointmentCount();
+        appointmentClinic = cliniqueRepository
+            .save(new Clinique().nom("Dashboard clinic " + UUID.randomUUID()).adresse("1 rue des tests"))
+            .block();
+        appointmentDoctor = medecinRepository
+            .save(
+                new Medecin()
+                    .nom("Dashboard")
+                    .prenom("Doctor")
+                    .specialite("Generaliste")
+                    .email("dashboard-" + UUID.randomUUID() + "@example.test")
+                    .clinique(appointmentClinic)
+            )
+            .block();
+        appointmentAnimal = saveAnimal("Chat");
         saveAppointment("09:00");
         saveAppointment("10:00");
 
@@ -141,9 +177,10 @@ class DashboardResourceIT {
             .totalAnimals();
     }
 
-    private void saveAnimal(String species) {
+    private Animal saveAnimal(String species) {
         Animal saved = animalRepository.save(new Animal().nom("Dashboard-" + UUID.randomUUID()).espece(species)).block();
         insertedAnimals.add(saved);
+        return saved;
     }
 
     private long getTodayAppointmentCount() {
@@ -162,7 +199,15 @@ class DashboardResourceIT {
 
     private void saveAppointment(String hour) {
         RendezVous saved = rendezVousRepository
-            .save(new RendezVous().date(LocalDate.now()).heure(hour).motif("Dashboard test appointment"))
+            .save(
+                new RendezVous()
+                    .date(LocalDate.now())
+                    .heure(hour)
+                    .motif("Dashboard test appointment")
+                    .animal(appointmentAnimal)
+                    .medecin(appointmentDoctor)
+                    .clinique(appointmentClinic)
+            )
             .block();
         insertedAppointments.add(saved);
     }
