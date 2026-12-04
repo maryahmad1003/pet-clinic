@@ -155,57 +155,53 @@ describe('Animal Management Component', () => {
     expect(routerNavigateSpy).toHaveBeenCalled();
   });
 
-  it('should debounce the species filter and navigate to the first page with the current sort', async () => {
+  it('should normalize the query and navigate to the first page with the current sort', async () => {
     TestBed.tick();
     httpMock.expectOne({ method: 'GET' }).flush([], { headers: { 'X-Total-Count': '0' } });
     await vi.runAllTimersAsync();
 
     comp.page.set(3);
     comp.sortState.set({ predicate: 'nom', order: 'asc' });
-    comp.searchEspece(' Ch');
-    comp.searchEspece(' Chat ');
-
-    expect(routerNavigateSpy).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(300);
+    comp.search(' Chat ');
 
     expect(routerNavigateSpy).toHaveBeenLastCalledWith(
       expect.anything(),
       expect.objectContaining({
-        queryParams: expect.objectContaining({ page: 1, sort: ['nom,asc'], espece: 'Chat' }),
+        queryParams: expect.objectContaining({ page: 1, sort: ['nom,asc'], q: 'Chat' }),
       }),
     );
   });
 
-  it('should preserve the species filter when changing page or sort', () => {
-    comp.espece.set('Chat');
+  it('should preserve the search query when changing page or sort', () => {
+    comp.searchTerm.set('Chat');
 
     comp.navigateToPage(2);
     expect(routerNavigateSpy).toHaveBeenLastCalledWith(
       expect.anything(),
-      expect.objectContaining({ queryParams: expect.objectContaining({ page: 2, espece: 'Chat' }) }),
+      expect.objectContaining({ queryParams: expect.objectContaining({ page: 2, q: 'Chat' }) }),
     );
 
     comp.navigateToWithComponentValues({ predicate: 'nom', order: 'asc' });
     expect(routerNavigateSpy).toHaveBeenLastCalledWith(
       expect.anything(),
-      expect.objectContaining({ queryParams: expect.objectContaining({ page: 1, sort: ['nom,asc'], espece: 'Chat' }) }),
+      expect.objectContaining({ queryParams: expect.objectContaining({ page: 1, sort: ['nom,asc'], q: 'Chat' }) }),
     );
   });
 
-  it('should send the normalized species filter to the backend', async () => {
+  it('should send the normalized query to the backend', async () => {
     TestBed.tick();
     httpMock.expectOne({ method: 'GET' }).flush([], { headers: { 'X-Total-Count': '0' } });
     await vi.runAllTimersAsync();
 
-    comp.espece.set(' Chat ');
+    comp.searchTerm.set(' Chat ');
     comp.load();
     TestBed.tick();
 
-    const request = httpMock.expectOne(req => req.url.endsWith('api/animals') && req.params.get('espece') === 'Chat');
+    const request = httpMock.expectOne(req => req.url.endsWith('api/animals') && req.params.get('q') === 'Chat');
     request.flush([], { headers: { 'X-Total-Count': '0' } });
   });
 
-  it('should reset the species filter in the URL', async () => {
+  it('should clear the list query in the URL', async () => {
     TestBed.tick();
     httpMock.expectOne({ method: 'GET' }).flush([], { headers: { 'X-Total-Count': '0' } });
     await vi.runAllTimersAsync();
@@ -214,14 +210,13 @@ describe('Animal Management Component', () => {
     Object.defineProperty(route, 'snapshot', {
       value: { ...route.snapshot, queryParamMap: convertToParamMap({ page: '2', sort: 'id,desc', espece: 'Chat' }) },
     });
-    comp.espece.set('Chat');
+    comp.searchTerm.set('Chat');
 
-    comp.resetEspece();
-    await vi.advanceTimersByTimeAsync(300);
+    comp.search('');
 
     expect(routerNavigateSpy).toHaveBeenLastCalledWith(
       expect.anything(),
-      expect.objectContaining({ queryParams: expect.objectContaining({ page: 1, sort: ['id,desc'], espece: null }) }),
+      expect.objectContaining({ queryParams: expect.objectContaining({ page: 1, sort: ['id,desc'], q: null }) }),
     );
   });
 
@@ -230,7 +225,7 @@ describe('Animal Management Component', () => {
     TestBed.tick();
     httpMock.expectOne({ method: 'GET' }).flush([], { headers: { 'X-Total-Count': '0' } });
     await vi.runAllTimersAsync();
-    comp.espece.set('Oiseau');
+    comp.searchTerm.set('Oiseau');
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('petclinicApp.animal.home.noSpeciesMatch');

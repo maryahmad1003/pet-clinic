@@ -155,7 +155,7 @@ describe('Client Management Component', () => {
     expect(routerNavigateSpy).toHaveBeenCalled();
   });
 
-  it('should debounce search input and navigate to the first page with the current sort', async () => {
+  it('should navigate with the normalized query and current sort', async () => {
     TestBed.tick();
     httpMock.expectOne({ method: 'GET' }).flush([], { headers: { 'X-Total-Count': '0' } });
     await vi.runAllTimersAsync();
@@ -163,11 +163,7 @@ describe('Client Management Component', () => {
     comp.page.set(3);
     comp.sortState.set({ predicate: 'id', order: 'desc' });
 
-    comp.search('Du');
     comp.search(' Dupont ');
-
-    expect(routerNavigateSpy).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(300);
 
     expect(routerNavigateSpy).toHaveBeenLastCalledWith(
       expect.anything(),
@@ -175,7 +171,7 @@ describe('Client Management Component', () => {
         queryParams: expect.objectContaining({
           page: 1,
           sort: ['id,desc'],
-          nom: 'Dupont',
+          q: 'Dupont',
         }),
       }),
     );
@@ -202,7 +198,7 @@ describe('Client Management Component', () => {
         queryParams: expect.objectContaining({
           page: 1,
           sort: ['id,desc'],
-          nom: null,
+          q: null,
         }),
       }),
     );
@@ -220,7 +216,7 @@ describe('Client Management Component', () => {
         queryParams: expect.objectContaining({
           page: 2,
           sort: ['nom,asc'],
-          nom: 'Dupont',
+          q: 'Dupont',
         }),
       }),
     );

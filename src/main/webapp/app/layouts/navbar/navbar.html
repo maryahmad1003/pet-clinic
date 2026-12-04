@@ -76,7 +76,7 @@
                       role="group"
                       [attr.aria-label]="'global.search.categories.' + group.key | translate"
                     >
-                      <h2 class="global-search__heading" [jhiTranslate]="'global.search.categories.' + group.key"></h2>
+                      <h2 class="global-search__heading" [jhiTranslate]="'global.search.categories.' + group.key">Catégorie</h2>
                       @for (result of group.results; track result.type + '-' + result.id) {
                         <div
                           class="global-search__result"

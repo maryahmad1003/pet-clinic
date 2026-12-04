@@ -126,6 +126,16 @@ public class ClientService {
         return clientRepository.countByNomContainingIgnoreCase(nom);
     }
 
+    @Transactional(readOnly = true)
+    public Flux<Client> search(String query, Pageable pageable) {
+        return clientRepository.search(query, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Mono<Long> countSearch(String query) {
+        return clientRepository.countSearch(query);
+    }
+
     /**
      * Get one client by id.
      *

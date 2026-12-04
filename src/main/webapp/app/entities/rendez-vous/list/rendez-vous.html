@@ -49,6 +49,8 @@
 
   <jhi-alert />
 
+  <jhi-list-search [value]="searchTerm()" (searchChange)="search($event)" />
+
   @if (rendezVouses().length === 0) {
     <div class="alert alert-warning" id="no-result">
       <span jhiTranslate="petclinicApp.rendezVous.home.notFound">Aucun Rendez Vous trouvé</span>

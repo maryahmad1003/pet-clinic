@@ -1,12 +1,18 @@
 package com.petclinic.app.service;
 
 import com.petclinic.app.domain.RendezVous;
+import com.petclinic.app.repository.AnimalRepository;
+import com.petclinic.app.repository.CliniqueRepository;
 import com.petclinic.app.repository.MedecinRepository;
 import com.petclinic.app.repository.RendezVousRepository;
 import com.petclinic.app.service.exception.RendezVousBusinessException;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
@@ -24,13 +30,26 @@ import reactor.core.publisher.Mono;
 public class RendezVousService {
 
     private static final Logger LOG = LoggerFactory.getLogger(RendezVousService.class);
+    private static final Pattern HEURE_PATTERN = Pattern.compile("^([01]\\d|2[0-3]):[0-5]\\d$");
 
+    private final AnimalRepository animalRepository;
+    private final CliniqueRepository cliniqueRepository;
     private final RendezVousRepository rendezVousRepository;
     private final MedecinRepository medecinRepository;
+    private final Clock clock;
 
-    public RendezVousService(RendezVousRepository rendezVousRepository, MedecinRepository medecinRepository) {
+    public RendezVousService(
+        AnimalRepository animalRepository,
+        CliniqueRepository cliniqueRepository,
+        RendezVousRepository rendezVousRepository,
+        MedecinRepository medecinRepository,
+        Clock clock
+    ) {
+        this.animalRepository = animalRepository;
+        this.cliniqueRepository = cliniqueRepository;
         this.rendezVousRepository = rendezVousRepository;
         this.medecinRepository = medecinRepository;
+        this.clock = clock;
     }
 
     /**
@@ -97,6 +116,18 @@ public class RendezVousService {
         return rendezVousRepository.findAllByDate(date, pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Flux<RendezVous> search(String query, LocalDate date, Pageable pageable) {
+        return date == null
+            ? rendezVousRepository.findAllBySearch(query, pageable)
+            : rendezVousRepository.findAllByDateAndSearch(date, query, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Mono<Long> countSearch(String query, LocalDate date) {
+        return date == null ? rendezVousRepository.countAllBySearch(query) : rendezVousRepository.countAllByDateAndSearch(date, query);
+    }
+
     /**
      * Get all the rendezVouses with eager load of many-to-many relationships.
      *
@@ -154,8 +185,25 @@ public class RendezVousService {
             if (rendezVous.getDate() == null) {
                 return Mono.error(new RendezVousBusinessException("La date du rendez-vous est obligatoire", "dateobligatoire"));
             }
-            if (rendezVous.getDate().isBefore(LocalDate.now())) {
+            if (rendezVous.getHeure() == null) {
+                return Mono.error(new RendezVousBusinessException("L'heure du rendez-vous est obligatoire", "heureobligatoire"));
+            }
+            if (!HEURE_PATTERN.matcher(rendezVous.getHeure()).matches()) {
+                return Mono.error(new RendezVousBusinessException("L'heure doit être au format HH:mm", "heureinvalide"));
+            }
+
+            LocalDate today = LocalDate.now(clock);
+            if (rendezVous.getDate().isBefore(today)) {
                 return Mono.error(new RendezVousBusinessException("Un rendez-vous ne peut pas être planifié dans le passé", "datepassee"));
+            }
+            LocalDateTime rendezVousDateTime = LocalDateTime.of(rendezVous.getDate(), LocalTime.parse(rendezVous.getHeure()));
+            if (rendezVousDateTime.isBefore(LocalDateTime.now(clock))) {
+                return Mono.error(
+                    new RendezVousBusinessException(
+                        "L'heure d'un rendez-vous prévu aujourd'hui doit être ultérieure à l'heure actuelle",
+                        "heurepassee"
+                    )
+                );
             }
 
             Long animalId = rendezVous.getAnimalId();
@@ -170,9 +218,23 @@ public class RendezVousService {
                 );
             }
 
-            return medecinRepository
-                .findById(medecinId)
-                .switchIfEmpty(Mono.error(new RendezVousBusinessException("Le médecin sélectionné n'existe pas", "medecinintrouvable")))
+            return animalRepository
+                .findById(animalId)
+                .switchIfEmpty(Mono.error(new RendezVousBusinessException("L'animal sélectionné n'existe pas", "animalintrouvable")))
+                .flatMap(animal ->
+                    cliniqueRepository
+                        .findById(cliniqueId)
+                        .switchIfEmpty(
+                            Mono.error(new RendezVousBusinessException("La clinique sélectionnée n'existe pas", "cliniqueintrouvable"))
+                        )
+                )
+                .flatMap(clinique ->
+                    medecinRepository
+                        .findById(medecinId)
+                        .switchIfEmpty(
+                            Mono.error(new RendezVousBusinessException("Le médecin sélectionné n'existe pas", "medecinintrouvable"))
+                        )
+                )
                 .flatMap(medecin -> {
                     if (!Objects.equals(medecin.getCliniqueId(), cliniqueId)) {
                         return Mono.error(

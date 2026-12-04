@@ -14,6 +14,7 @@ import { CliniqueService } from 'app/entities/clinique/service/clinique.service'
 import { Alert, AlertError } from 'app/shared/alert';
 import { TranslateDirective } from 'app/shared/language';
 import { ItemCount } from 'app/shared/pagination';
+import { ListSearch } from 'app/shared/search/list-search';
 import { SortByDirective, SortDirective, SortService, type SortState, sortStateSignal } from 'app/shared/sort';
 import { MedecinDeleteDialog } from '../delete/medecin-delete-dialog';
 import { IMedecin } from '../medecin.model';
@@ -22,12 +23,23 @@ import { MedecinService } from '../service/medecin.service';
 @Component({
   selector: 'jhi-medecin',
   templateUrl: './medecin.html',
-  imports: [RouterLink, FontAwesomeModule, AlertError, Alert, SortDirective, SortByDirective, TranslateDirective, NgbPagination, ItemCount],
+  imports: [
+    RouterLink,
+    FontAwesomeModule,
+    AlertError,
+    Alert,
+    SortDirective,
+    SortByDirective,
+    TranslateDirective,
+    NgbPagination,
+    ItemCount,
+    ListSearch,
+  ],
 })
 export class Medecin {
   readonly medecins = signal<IMedecin[]>([]);
   readonly cliniques = signal<IClinique[]>([]);
-  readonly nameFilter = signal('');
+  readonly searchTerm = signal('');
   readonly specialtyFilter = signal('');
   readonly clinicFilter = signal('');
 
@@ -91,8 +103,13 @@ export class Medecin {
     this.queryBackend();
   }
 
-  updateNameFilter(event: Event): void {
-    this.nameFilter.set((event.target as HTMLInputElement).value);
+  search(query: string): void {
+    const normalizedQuery = query.trim();
+    this.searchTerm.set(normalizedQuery);
+    const currentQuery = this.activatedRoute.snapshot.queryParamMap.get('q')?.trim() ?? '';
+    if (normalizedQuery !== currentQuery) {
+      this.handleNavigation(1, this.sortState(), normalizedQuery);
+    }
   }
 
   updateSpecialtyFilter(event: Event): void {
@@ -104,12 +121,11 @@ export class Medecin {
   }
 
   applyFilters(): void {
-    this.page.set(1);
-    this.load();
+    this.handleNavigation(1, this.sortState());
   }
 
   clearFilters(): void {
-    this.nameFilter.set('');
+    this.searchTerm.set('');
     this.specialtyFilter.set('');
     this.clinicFilter.set('');
     this.applyFilters();
@@ -127,6 +143,9 @@ export class Medecin {
     const page = params.get(PAGE_HEADER);
     this.page.set(+(page ?? 1));
     this.sortState.set(this.sortService.parseSortParam(params.get(SORT) ?? data[DEFAULT_SORT_DATA]));
+    this.searchTerm.set(params.get('q') ?? params.get('nom') ?? '');
+    this.specialtyFilter.set(params.get('specialite') ?? '');
+    this.clinicFilter.set(params.get('cliniqueId') ?? '');
   }
 
   protected fillComponentAttributesFromResponseBody(data: IMedecin[]): IMedecin[] {
@@ -143,7 +162,7 @@ export class Medecin {
       page: pageToLoad - 1,
       size: this.itemsPerPage(),
       sort: this.sortService.buildSortParam(this.sortState()),
-      nom: this.nameFilter().trim(),
+      q: this.searchTerm().trim(),
       specialite: this.specialtyFilter().trim(),
     };
     if (this.clinicFilter()) {
@@ -152,11 +171,14 @@ export class Medecin {
     this.medecinService.medecinsParams.set(queryObject);
   }
 
-  protected handleNavigation(page: number, sortState: SortState): void {
+  protected handleNavigation(page: number, sortState: SortState, query = this.searchTerm()): void {
     const queryParamsObj = {
       page,
       size: this.itemsPerPage(),
       sort: this.sortService.buildSortParam(sortState),
+      q: query.trim() || null,
+      specialite: this.specialtyFilter().trim() || null,
+      cliniqueId: this.clinicFilter() || null,
     };
 
     this.router.navigate(['./'], {

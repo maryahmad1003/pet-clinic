@@ -165,14 +165,25 @@ public class AnimalResource {
         @org.springdoc.core.annotations.ParameterObject Pageable pageable,
         ServerHttpRequest request,
         @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload,
-        @RequestParam(name = "espece", required = false) String espece
+        @RequestParam(name = "espece", required = false) String espece,
+        @RequestParam(name = "q", required = false) String query
     ) {
         LOG.debug("REST request to get a page of Animals");
         String normalizedEspece = espece == null ? "" : espece.trim();
+        String normalizedQuery = query == null ? "" : query.trim();
+        boolean hasGlobalQuery = !normalizedQuery.isEmpty();
         boolean filterByEspece = !normalizedEspece.isEmpty();
-        Mono<Long> count = filterByEspece ? animalService.countByEspece(normalizedEspece) : animalService.countAll();
+        Mono<Long> count = hasGlobalQuery
+            ? animalService.countSearch(normalizedQuery)
+            : filterByEspece
+              ? animalService.countByEspece(normalizedEspece)
+              : animalService.countAll();
         Mono<List<Animal>> animals = (
-            filterByEspece ? animalService.findByEspece(normalizedEspece, pageable) : animalService.findAll(pageable)
+            hasGlobalQuery
+                ? animalService.search(normalizedQuery, pageable)
+                : filterByEspece
+                  ? animalService.findByEspece(normalizedEspece, pageable)
+                  : animalService.findAll(pageable)
         ).collectList();
 
         return count.zipWith(animals).map(countWithEntities ->

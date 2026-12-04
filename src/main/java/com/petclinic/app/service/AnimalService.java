@@ -117,6 +117,16 @@ public class AnimalService {
         return animalRepository.countByEspeceIgnoreCase(espece);
     }
 
+    @Transactional(readOnly = true)
+    public Flux<Animal> search(String query, Pageable pageable) {
+        return animalRepository.findByNomContainingIgnoreCaseOrEspeceContainingIgnoreCase(query, query, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Mono<Long> countSearch(String query) {
+        return animalRepository.countByNomContainingIgnoreCaseOrEspeceContainingIgnoreCase(query, query);
+    }
+
     /**
      * Get all animals belonging to a client.
      *

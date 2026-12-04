@@ -39,9 +39,9 @@ entity RendezVous {
 relationship ManyToOne {
     Medecin{clinique(nom) required} to Clinique
     Animal{client(nom)} to Client
-    RendezVous{animal(nom)} to Animal
-    RendezVous{medecin(nom)} to Medecin
-    RendezVous{clinique(nom)} to Clinique
+    RendezVous{animal(nom) required} to Animal
+    RendezVous{medecin(nom) required} to Medecin
+    RendezVous{clinique(nom) required} to Clinique
 }
 
 relationship OneToMany {

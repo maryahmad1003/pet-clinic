@@ -166,17 +166,26 @@ public class RendezVousResource {
         @org.springdoc.core.annotations.ParameterObject Pageable pageable,
         ServerHttpRequest request,
         @RequestParam(name = "date", required = false) LocalDate date,
+        @RequestParam(name = "q", required = false) String query,
         @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
     ) {
         LOG.debug("REST request to get a page of RendezVouses for date {}", date);
-        Mono<Long> count = date == null ? rendezVousService.countAll() : rendezVousService.countAllByDate(date);
-        Mono<List<RendezVous>> entities =
-            date == null
-                ? (eagerload
+        String normalizedQuery = query == null ? "" : query.trim();
+        boolean hasQuery = !normalizedQuery.isEmpty();
+        Mono<Long> count = hasQuery
+            ? rendezVousService.countSearch(normalizedQuery, date)
+            : date == null
+              ? rendezVousService.countAll()
+              : rendezVousService.countAllByDate(date);
+        Mono<List<RendezVous>> entities = (
+            hasQuery
+                ? rendezVousService.search(normalizedQuery, date, pageable)
+                : date == null
+                  ? eagerload
                       ? rendezVousService.findAllWithEagerRelationships(pageable)
                       : rendezVousService.findAll(pageable)
-                  ).collectList()
-                : rendezVousService.findAllByDate(date, pageable).collectList();
+                  : rendezVousService.findAllByDate(date, pageable)
+        ).collectList();
 
         return count.zipWith(entities).map(countWithEntities ->
             ResponseEntity.ok()

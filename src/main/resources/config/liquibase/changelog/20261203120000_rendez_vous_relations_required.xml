@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        Do not alter the previously executed Faker loadData or link changesets. Before enforcing the
+        relation constraints, verify every existing appointment and check the fixed Faker id mapping
+        used by the historical link changeset (rows 1-30). Inconsistent data halts the migration for
+        manual repair.
+    -->
+    <changeSet id="20261203120000-1-rendez-vous-relations-required" author="petclinic">
+        <preConditions onFail="HALT" onError="HALT">
+            <sqlCheck expectedResult="0"><![CDATA[
+                SELECT COUNT(*)
+                FROM rendez_vous rv
+                LEFT JOIN animal a ON a.id = rv.animal_id
+                LEFT JOIN medecin m ON m.id = rv.medecin_id
+                LEFT JOIN clinique c ON c.id = rv.clinique_id
+                WHERE rv.animal_id IS NULL OR a.id IS NULL
+                   OR rv.medecin_id IS NULL OR m.id IS NULL
+                   OR rv.clinique_id IS NULL OR c.id IS NULL
+                   OR m.clinique_id IS NULL OR rv.clinique_id <> m.clinique_id
+            ]]></sqlCheck>
+            <sqlCheck expectedResult="0"><![CDATA[
+                SELECT COUNT(*)
+                FROM rendez_vous rv
+                LEFT JOIN medecin m ON m.id = rv.medecin_id
+                WHERE rv.id BETWEEN 1 AND 30
+                  AND (rv.animal_id <> rv.id OR rv.medecin_id <> rv.id OR rv.clinique_id <> m.clinique_id)
+            ]]></sqlCheck>
+        </preConditions>
+
+        <addNotNullConstraint tableName="rendez_vous" columnName="animal_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="rendez_vous" columnName="medecin_id" columnDataType="bigint"/>
+        <addNotNullConstraint tableName="rendez_vous" columnName="clinique_id" columnDataType="bigint"/>
+    </changeSet>
+</databaseChangeLog>

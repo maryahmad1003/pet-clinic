@@ -161,13 +161,14 @@ public class MedecinResource {
         ServerHttpRequest request,
         @RequestParam(name = "nom", defaultValue = "") String nom,
         @RequestParam(name = "cliniqueId", required = false) Long cliniqueId,
-        @RequestParam(name = "specialite", defaultValue = "") String specialite
+        @RequestParam(name = "specialite", defaultValue = "") String specialite,
+        @RequestParam(name = "q", required = false) String query
     ) {
-        LOG.debug("REST request to search Medecins by name, clinic and specialty");
+        LOG.debug("REST request to search Medecins");
 
         return medecinService
-            .countSearchResults(nom, cliniqueId, specialite)
-            .zipWith(medecinService.search(nom, cliniqueId, specialite, pageable).collectList())
+            .countSearchResults(nom, cliniqueId, specialite, query)
+            .zipWith(medecinService.search(nom, cliniqueId, specialite, query, pageable).collectList())
             .map(countWithEntities -> {
                 var headers = PaginationUtil.generatePaginationHttpHeaders(
                     ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()),

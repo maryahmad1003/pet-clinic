@@ -22,6 +22,10 @@ public interface AnimalRepository extends ReactiveCrudRepository<Animal, Long>, 
 
     Mono<Long> countByEspeceIgnoreCase(String espece);
 
+    Flux<Animal> findByNomContainingIgnoreCaseOrEspeceContainingIgnoreCase(String nom, String espece, Pageable pageable);
+
+    Mono<Long> countByNomContainingIgnoreCaseOrEspeceContainingIgnoreCase(String nom, String espece);
+
     @Override
     Mono<Animal> findOneWithEagerRelationships(Long id);
 

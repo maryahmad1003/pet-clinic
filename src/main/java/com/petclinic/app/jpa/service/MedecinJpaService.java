@@ -51,8 +51,10 @@ public class MedecinJpaService extends ReactiveJpaService {
         );
     }
 
-    public Flux<Medecin> search(String nom, Long cliniqueId, String specialite, Pageable pageable) {
-        return blockingList(() -> repository.search(normalize(nom), cliniqueId, normalize(specialite), pageable).getContent());
+    public Flux<Medecin> search(String nom, Long cliniqueId, String specialite, String query, Pageable pageable) {
+        return blockingList(() ->
+            repository.search(normalize(nom), cliniqueId, normalize(specialite), normalize(query), pageable).getContent()
+        );
     }
 
     public Flux<Medecin> searchGlobally(String query) {
@@ -66,8 +68,8 @@ public class MedecinJpaService extends ReactiveJpaService {
         );
     }
 
-    public Mono<Long> countSearchResults(String nom, Long cliniqueId, String specialite) {
-        return blocking(() -> repository.countSearch(normalize(nom), cliniqueId, normalize(specialite)));
+    public Mono<Long> countSearchResults(String nom, Long cliniqueId, String specialite, String query) {
+        return blocking(() -> repository.countSearch(normalize(nom), cliniqueId, normalize(specialite), normalize(query)));
     }
 
     public Mono<Medecin> findOne(Long id) {

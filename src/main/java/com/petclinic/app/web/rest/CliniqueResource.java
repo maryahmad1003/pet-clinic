@@ -159,22 +159,24 @@ public class CliniqueResource {
     public Mono<ResponseEntity<List<Clinique>>> getAllCliniques(
         @org.springdoc.core.annotations.ParameterObject Pageable pageable,
         ServerHttpRequest request,
-        @RequestParam(name = "nom", defaultValue = "") String nom
+        @RequestParam(name = "nom", required = false) String nom,
+        @RequestParam(name = "q", required = false) String query
     ) {
-        LOG.debug("REST request to search Cliniques by name");
-        return cliniqueService
-            .countByName(nom)
-            .zipWith(cliniqueService.searchByName(nom, pageable).collectList())
-            .map(countWithEntities ->
-                ResponseEntity.ok()
-                    .headers(
-                        PaginationUtil.generatePaginationHttpHeaders(
-                            ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()),
-                            new PageImpl<>(countWithEntities.getT2(), pageable, countWithEntities.getT1())
-                        )
+        LOG.debug("REST request to search Cliniques");
+        boolean hasGlobalQuery = query != null && !query.isBlank();
+        String searchTerm = hasGlobalQuery ? query.trim() : nom;
+        Mono<Long> count = hasGlobalQuery ? cliniqueService.countSearch(searchTerm) : cliniqueService.countByName(searchTerm);
+        var cliniques = hasGlobalQuery ? cliniqueService.search(searchTerm, pageable) : cliniqueService.searchByName(searchTerm, pageable);
+        return count.zipWith(cliniques.collectList()).map(countWithEntities ->
+            ResponseEntity.ok()
+                .headers(
+                    PaginationUtil.generatePaginationHttpHeaders(
+                        ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()),
+                        new PageImpl<>(countWithEntities.getT2(), pageable, countWithEntities.getT1())
                     )
-                    .body(countWithEntities.getT2())
-            );
+                )
+                .body(countWithEntities.getT2())
+        );
     }
 
     /**
